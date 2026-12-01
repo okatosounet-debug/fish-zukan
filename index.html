@@ -36,10 +36,11 @@ window.coverPro=function(){
 /* 実写真（Wikimedia Commons の自由ライセンス写真）。読めないときはイラストのまま */
 window.photoHook=function(){
   const P=window.PHOTO_DATA||{};
+  const lic=l=>{const m=/^CC (BY(?:-SA)?) ([\d.]+)( jp)?$/.exec(l);const u=m?`https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/${m[3]?"jp/":""}`:l==="CC0"?"https://creativecommons.org/publicdomain/zero/1.0/":"";return u?`<a href="${u}" target="_blank" rel="noopener license">${l}</a>`:l;};
   const img=(p,alt,cls)=>{const i=new Image();i.alt=alt;i.className=cls;i.loading="lazy";i.decoding="async";i.referrerPolicy="no-referrer";i.src=p.t;return i;};
   const _rp=renderPage;
   renderPage=function(f){_rp(f);const p=P[f.id];if(!p)return;const pl=document.querySelector(".hero .plate")||document.querySelector("figure.plate");if(!pl)return;
-    const i=img(p,f.name+"の写真","realphoto");i.onload=()=>{const s=pl.querySelector("svg");if(s)s.remove();pl.classList.add("has-photo");const c=pl.querySelector("figcaption");if(c)c.innerHTML=`写真：<a href="${p.p}" target="_blank" rel="noopener">${p.a||"Wikimedia Commons"}</a>（${p.l}）／Wikimedia Commons`;};i.onerror=()=>i.remove();pl.insertBefore(i,pl.firstChild);};
+    const i=img(p,f.name+"の写真","realphoto");i.onload=()=>{const s=pl.querySelector("svg");if(s)s.remove();pl.classList.add("has-photo");const c=pl.querySelector("figcaption");if(c)c.innerHTML=`写真：<a href="${p.p}" target="_blank" rel="noopener">${p.a||"作者不明"}</a>（${lic(p.l)}）／Wikimedia Commons・表示用にトリミング`;};i.onerror=()=>i.remove();pl.insertBefore(i,pl.firstChild);};
   const _rc=renderChapter;
   renderChapter=function(g){_rc(g);document.querySelectorAll(".sh-item").forEach(a=>{const id=(a.getAttribute("href")||"").slice(1),p=P[id];if(!p)return;const s=a.querySelector("svg");const i=img(p,"","sh-photo");i.onload=()=>{if(s)s.replaceWith(i);};});};
 };
@@ -51,6 +52,9 @@ window.photoHook=function(){
 const EXTRA=[
 "fish/123-himeji.js",
 "fish/124-ohaguro.js",
+"fish/125-takenoko.js",
+"fish/126-biwamasu.js",
+"fish/127-gigi.js",
 ];
 (async function(){
   const run=code=>{const s=document.createElement("script");s.textContent=code;document.head.appendChild(s);};
