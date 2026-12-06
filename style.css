@@ -32,8 +32,9 @@ svg,img{max-width:100%}
 .wrap{max-width:680px;margin:0 auto;padding:0 var(--pad) 40px;overflow-wrap:anywhere}
 
 /* ── ページをめくる：#app を段組みにして横へ送る ── */
-.wrap.book{height:calc(100svh - var(--bar));max-width:none;width:min(100vw,1180px);padding:0 var(--pad);margin:0 auto;
-  column-count:1;column-gap:calc(var(--pad)*2);column-fill:auto;overflow:hidden;touch-action:pan-y}
+.wrap.book{height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));max-width:none;width:min(100vw,1180px);padding:0 var(--pad);margin:0 auto;
+  column-count:1;column-gap:calc(var(--pad)*2);column-fill:auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.wrap.book::-webkit-scrollbar{display:none}
 @media (min-width:1000px){.wrap.book{column-count:2;--pad:44px;column-rule:1px solid var(--line)}}
 .book > *{break-inside:auto}
 .book .runhead,.book .seal,.book .fig,.book .story,.book .cards>div,.book .mrow,.book .fishcard,.book .sh-item,.book .keys li,.book .life li,.book .legend,.book .strip,.book .spawn,.book figure,.book h2,.book h3{break-inside:avoid}

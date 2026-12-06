@@ -45,39 +45,42 @@ window.photoHook=function(){
   renderChapter=function(g){_rc(g);document.querySelectorAll(".sh-item").forEach(a=>{const id=(a.getAttribute("href")||"").slice(1),p=P[id];if(!p)return;const s=a.querySelector("svg");const i=img(p,"","sh-photo");i.onload=()=>{if(s)s.replaceWith(i);};});};
   if(window.bookHook)window.bookHook();
 };
-/* ページをめくる：表紙以外は #app を段組みにして横へ1ページずつ送る（スワイプ・矢印キー・ホイール・下のボタン） */
+/* ページをめくる：表紙以外は #app を段組みにして横へ1ページずつ送る。
+   指で横に動かせば（慣性も含めて）止まったところで最寄りのページにぴたりと揃える。下のボタン・矢印キー・ホイールでもめくれる */
 window.bookHook=function(){
   const app=document.getElementById("app"),rm=matchMedia("(prefers-reduced-motion: reduce)");
   const bar=document.createElement("nav");bar.className="pagebar";bar.hidden=true;bar.setAttribute("aria-label","ページ送り");
   bar.innerHTML='<button type="button" data-d="-1">‹ 前のページ</button><span class="pg" aria-live="polite"></span><button type="button" data-d="1">次のページ ›</button>';
   document.body.appendChild(bar);
   const [bp,bn]=bar.querySelectorAll("button"),pg=bar.querySelector(".pg");
-  let cur=0,total=1,first=null,hash=null;
+  let cur=0,total=1,first=null,hash=null,anim=0,animating=false,touching=false,timer=0;
   const on=()=>app.classList.contains("book");
-  const dims=()=>{const cs=getComputedStyle(app),pad=parseFloat(cs.paddingLeft)||0,gap=parseFloat(cs.columnGap)||0;return{pad,gap,step:app.clientWidth-2*pad+gap};};
+  const dims=()=>{const cs=getComputedStyle(app),pad=parseFloat(cs.paddingLeft)||0,gap=parseFloat(cs.columnGap)||0;return{pad,gap,step:Math.max(1,app.clientWidth-2*pad+gap)};};
   const label=()=>{pg.innerHTML=`<b>${cur+1}</b> / ${total}`;bp.disabled=cur<=0;bn.disabled=cur>=total-1;};
-  const measure=()=>{if(!on())return;const d=dims();total=Math.max(1,Math.ceil((app.scrollWidth-2*d.pad+d.gap)/d.step-0.05));if(cur>total-1)cur=total-1;cancelAnimationFrame(anim);app.scrollLeft=cur*d.step;label();};
-  let anim=0;const slide=to=>{cancelAnimationFrame(anim);const from=app.scrollLeft;if(rm.matches||Math.abs(to-from)<2){app.scrollLeft=to;return;}const t0=performance.now(),dur=Math.min(520,300+Math.abs(to-from)/40);const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);app.scrollLeft=from+(to-from)*e;if(k<1)anim=requestAnimationFrame(tick);};anim=requestAnimationFrame(tick);};
+  const extent=()=>{let r=app.scrollWidth;try{const rg=document.createRange();rg.selectNodeContents(app);const ar=app.getBoundingClientRect();for(const q of rg.getClientRects())r=Math.max(r,q.right-ar.left+app.scrollLeft);}catch(e){}return r;};
+  const measure=()=>{if(!on())return;const d=dims();total=Math.max(1,Math.ceil((extent()-2*d.pad+d.gap)/d.step-0.05));if(cur>total-1)cur=total-1;if(!animating&&!touching)app.scrollLeft=cur*d.step;label();};
+  const slide=to=>{cancelAnimationFrame(anim);const from=app.scrollLeft;if(rm.matches||Math.abs(to-from)<2){app.scrollLeft=to;animating=false;return;}animating=true;const t0=performance.now(),dur=Math.min(520,280+Math.abs(to-from)/40);const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);app.scrollLeft=from+(to-from)*e;if(k<1)anim=requestAnimationFrame(tick);else animating=false;};anim=requestAnimationFrame(tick);};
   const go=i=>{if(!on())return;cur=Math.max(0,Math.min(total-1,i));slide(cur*dims().step);label();};
+  const settle=()=>{if(!on()||animating||touching)return;const d=dims(),x=app.scrollLeft/d.step,dx=x-cur;go(dx>0.12?Math.ceil(x-0.12):dx<-0.12?Math.floor(x+0.12):cur);};
+  app.addEventListener("scroll",()=>{if(animating)return;clearTimeout(timer);timer=setTimeout(settle,130);},{passive:true});
+  app.addEventListener("touchstart",()=>{touching=true;cancelAnimationFrame(anim);animating=false;},{passive:true});
+  const tend=()=>{touching=false;clearTimeout(timer);timer=setTimeout(settle,130);};
+  app.addEventListener("touchend",tend,{passive:true});app.addEventListener("touchcancel",tend,{passive:true});
   const sync=()=>{const fresh=app.firstElementChild!==first||location.hash!==hash;first=app.firstElementChild;hash=location.hash;
     const b=!!location.hash.slice(1)&&!app.querySelector(".cv");app.classList.toggle("book",b);bar.hidden=!b;
-    if(fresh){cancelAnimationFrame(anim);cur=0;app.scrollLeft=0;}requestAnimationFrame(measure);};
+    if(fresh){cancelAnimationFrame(anim);animating=false;cur=0;app.scrollLeft=0;}requestAnimationFrame(measure);};
   new MutationObserver(sync).observe(app,{childList:true,subtree:true});
-  new ResizeObserver(()=>measure()).observe(app);
+  if(window.ResizeObserver)new ResizeObserver(()=>measure()).observe(app);
+  addEventListener("resize",()=>measure());
   app.addEventListener("load",()=>measure(),true);
   if(document.fonts)document.fonts.ready.then(measure);
   bar.addEventListener("click",e=>{const d=e.target.closest("button");if(d)go(cur+ +d.dataset.d);});
-  let sx=0,sy=0,swiped=false;
-  app.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;swiped=false;});
-  app.addEventListener("pointerup",e=>{if(!on())return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){swiped=true;go(cur+(dx<0?1:-1));}});
-  app.addEventListener("click",e=>{if(swiped){e.preventDefault();e.stopPropagation();swiped=false;return;}
-    const j=e.target.closest(".jump a");if(j&&on()){const t=document.getElementById("sec-"+j.dataset.go);if(t){e.preventDefault();e.stopImmediatePropagation();const d=dims(),off=t.getBoundingClientRect().left-app.getBoundingClientRect().left-d.pad;go(cur+Math.floor((off+2)/d.step));}}},true);
+  app.addEventListener("click",e=>{const j=e.target.closest(".jump a");if(j&&on()){const t=document.getElementById("sec-"+j.dataset.go);if(t){e.preventDefault();e.stopImmediatePropagation();const d=dims(),off=t.getBoundingClientRect().left-app.getBoundingClientRect().left-d.pad;go(cur+Math.floor((off+2)/d.step));}}},true);
   document.addEventListener("keydown",e=>{if(!on()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
     if(["ArrowRight","PageDown"].includes(e.key)||(e.key===" "&&!e.shiftKey)){e.preventDefault();go(cur+1);}
     else if(["ArrowLeft","PageUp"].includes(e.key)||(e.key===" "&&e.shiftKey)){e.preventDefault();go(cur-1);}});
   let acc=0,lock=0;
   app.addEventListener("wheel",e=>{if(!on())return;e.preventDefault();const now=Date.now();if(now<lock)return;acc+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(acc)>40){go(cur+(acc>0?1:-1));acc=0;lock=now+450;}},{passive:false});
-  app.addEventListener("focusin",e=>{if(!on())return;const d=dims(),ar=app.getBoundingClientRect(),off=e.target.getBoundingClientRect().left-ar.left;if(off<0||off>=app.clientWidth){app.scrollLeft=cur*d.step;go(cur+Math.floor((off-d.pad+2)/d.step));}});
   sync();
 };
 </script>
