@@ -250,3 +250,11 @@ header.top{padding:22px 0 14px;display:grid;gap:12px;border-bottom:1px solid var
   .fishcard svg,.sh-item svg,.fishcard img.th,.sh-item img.sh-photo{width:68px}
   .fishcard img.th,.sh-item img.sh-photo{height:46px}
 }
+
+/* ── 自前のページ割り（段組みは使わない） ── */
+.wrap.book{column-count:auto!important;columns:auto!important;column-rule:none!important;height:auto!important;overflow:hidden!important;width:100%;max-width:1180px;padding:0!important;touch-action:pan-y}
+.pages{display:flex;will-change:transform}
+.page{flex:0 0 var(--pw);width:var(--pw);height:var(--ph);overflow:hidden;padding:0 var(--pad);box-sizing:border-box}
+@media (min-width:1000px){.page{--pad:44px}.page+.page{border-left:1px solid var(--line)}}
+.page .cont-a{margin-bottom:0!important;padding-bottom:0!important;border-bottom:0!important}
+.page .cont-b{margin-top:0!important;padding-top:0!important;text-indent:0}
