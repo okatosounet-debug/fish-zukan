@@ -150,15 +150,8 @@ window.bookHook=function(){
 /* 魚図鑑のデータは pack.js に gzip 圧縮して格納（core.js と fish/01〜62 を元の順に収めた JSON 配列）。
    新しい魚種ファイルは EXTRA に1行ずつ足す（pack の後に順に読み込まれる）。 */
 const EXTRA=[
-"fish/183-umeiro.js",
-"fish/184-higanfugu.js",
-"fish/185-madara.js",
-"fish/186-sugomoroko.js",
-"fish/187-zunaganigoi.js",
-"fish/188-akaza.js",
-"fish/189-himekodai.js",
-"fish/190-kitsunemebaru.js",
-"fish/191-tsumuburi.js",
+"fish/193-hoshizame.js",
+"fish/194-tamaganzou.js",
 ];
 (async function(){
   const run=code=>{const s=document.createElement("script");s.textContent=code;document.head.appendChild(s);};
