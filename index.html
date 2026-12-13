@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>気づかない</title>
+<meta name="claude:search" content="ホラーサウンドノベル「気づかない」。大都会・湾岸区で遺品整理のアルバイトをする主人公が、孤独死した人の部屋で毎回見つかる「二人分の物」と、壁の向こうから話しかけてくる何かの正体に迫る、テキスト中心のホラーサウンドノベル。防犯カメラの映像、更新され続けるSNS、宅配ボックスなど都会ならではの怖さ。数回の選択で三つの結末。スマホ向け。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#e8e3d8;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:#0b0a08}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 14px 6px;font-size:13px;letter-spacing:.1em;color:#8a8273}
+#hud b{font-weight:normal;color:#d9cfb8;font-family:sans-serif;letter-spacing:.05em;font-size:15px}
+#snd{background:none;border:1px solid #333;color:#888;font:inherit;font-size:12px;padding:4px 10px;border-radius:4px;flex:none}
+#stage{position:relative;flex:0 0 auto;aspect-ratio:6/5;max-height:44vh;width:100%;overflow:hidden;background:#000}
+#bg{width:100%;height:100%;display:block;transition:opacity .5s}
+#bg .mk{cursor:pointer}
+#bg .pulse{animation:pl 1.8s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pl{0%,100%{opacity:.35}50%{opacity:1}}
+#low{flex:1;min-height:0;display:flex;flex-direction:column}
+#txt{flex:1;min-height:0;padding:16px 20px 8px;font-size:17px;line-height:1.95;white-space:pre-line;position:relative;overflow-y:auto}
+#name{display:inline-block;font-size:13px;color:#c2ad80;letter-spacing:.2em;border-bottom:1px solid #5b4f39;margin-bottom:4px}
+#name:empty{display:none}
+#next{position:absolute;right:18px;bottom:8px;font-size:12px;color:#666;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.2}}
+#ch{display:flex;flex-direction:column;gap:8px;padding:0 14px calc(env(safe-area-inset-bottom) + 14px)}
+#ch:empty{padding:0}
+.row{display:flex;gap:8px}.row .cb{flex:1;text-align:center}
+.cb{background:#15130f;border:1px solid #4a4134;color:#e8e3d8;font:inherit;font-size:16px;padding:13px 12px;border-radius:6px;letter-spacing:.05em;text-align:left}
+.cb:active{background:#2a241b}
+.cb.g{border-color:#6d8a5a}.cb.k{border-color:#8a7a4a}.cb.t{border-color:#7a4a4a}
+.cb small{color:#8a8273;font-size:12px;margin-left:6px}
+#form{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:14px}
+.paper{background:#ece6d6;color:#2a2620;width:100%;max-width:330px;padding:14px 16px;border-radius:2px;box-shadow:0 6px 20px #000;font-size:13px;line-height:1.7}
+.paper h3{font-size:14px;letter-spacing:.3em;text-align:center;border-bottom:2px solid #2a2620;padding-bottom:4px;margin-bottom:8px}
+.paper dl{display:grid;grid-template-columns:5em 1fr;gap:2px 8px}.paper dt{color:#6b6252}
+#nb{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.86);display:none;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px)}
+#nb h2{font-size:18px;letter-spacing:.2em;font-weight:600;margin-bottom:6px}
+#nb .hint{font-size:12px;color:#8a8273;margin-bottom:10px;line-height:1.7}
+#clues{display:flex;flex-wrap:wrap;gap:7px;overflow-y:auto;max-height:38vh;padding-bottom:6px}
+.cl{background:#1b1813;border:1px solid #4a4134;color:#e8e3d8;font:inherit;font-size:14px;padding:8px 10px;border-radius:16px}
+.cl.on{background:#4a3f2c;border-color:#c2ad80}
+#nbmsg{min-height:4.5em;font-size:15px;line-height:1.8;margin:10px 0;color:#efe5cc;white-space:pre-line}
+#deds{flex:1;overflow-y:auto;font-size:14px;line-height:1.8;color:#cfc6b2;border-top:1px solid #333;padding-top:8px}
+#deds p{margin-bottom:6px}#deds p::before{content:"・"}
+#ov{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px;text-align:center;z-index:10;transition:opacity .8s}
+#ov.hide{opacity:0;pointer-events:none}
+.sub{font-size:13px;color:#777;letter-spacing:.3em;margin-bottom:20px}
+h1{font-size:36px;font-weight:600;letter-spacing:.18em;color:#ebe5d8;margin-bottom:14px}
+.tag{font-size:13px;color:#8a8170;letter-spacing:.12em;margin-bottom:56px;line-height:2;white-space:pre-line}
+.tb{width:240px;background:#111;border:1px solid #444;color:#ddd;font:inherit;font-size:17px;padding:13px 0;border-radius:6px;letter-spacing:.12em;margin-top:12px}
+.rec{margin-top:22px;font-size:12px;color:#666;letter-spacing:.12em;line-height:2}
+.copy{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 20px);font-size:11px;color:#444;letter-spacing:.2em}
+
+#ov .tw{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-top:-26vh}
+.tbg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.tbg svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;max-width:none}
+#grain{position:absolute;inset:0;width:100%;height:100%;opacity:.07;mix-blend-mode:screen;z-index:1;pointer-events:none;image-rendering:pixelated}
+.tvig{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#000 0%,rgba(0,0,0,.85) 30%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.2) 80%,#000 100%);animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.82}}
+.ttl{position:relative;font-size:42px;font-weight:600;letter-spacing:.26em;white-space:nowrap;color:#d9d3c6;margin:0 0 16px;text-shadow:0 0 12px rgba(0,0,0,.9)}
+.ttl::after{content:attr(data-t);position:absolute;left:0;top:0;color:#c9c2b4;opacity:.22;filter:blur(.6px);animation:ghost 9s ease-in-out infinite;pointer-events:none}
+@keyframes ghost{0%,100%{transform:translate(3px,1px)}30%{transform:translate(9px,-2px)}55%{transform:translate(1px,3px);opacity:.1}70%{transform:translate(14px,0);opacity:.3}}
+.ttl.gl{animation:gl .18s steps(2) 2}
+@keyframes gl{0%{transform:translate(-2px,0);clip-path:inset(10% 0 55% 0)}50%{transform:translate(3px,1px);clip-path:inset(60% 0 5% 0)}100%{transform:none;clip-path:none}}
+.tsub{font-size:12px;color:#6d675c;letter-spacing:.4em;margin-bottom:22px}
+.ttag{font-size:14px;color:#9b9384;letter-spacing:.12em;line-height:2.1;min-height:4.4em;margin-bottom:46px;white-space:pre-line;text-shadow:0 0 8px #000}
+.ttag.red{color:#a05a52}
+#ov .tb{background:rgba(10,10,10,.55);border:1px solid #3a3630;color:#cfc8ba;backdrop-filter:blur(2px)}
+#ov .tb:active{background:#1e1b16}
+.trec{margin-top:20px;font-size:11px;color:#5d584f;letter-spacing:.14em;line-height:2}
+
+#tblack{position:absolute;inset:0;background:#000;opacity:0;z-index:3;pointer-events:none;transition:opacity .15s}
+#thands{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity 4s}
+#thands svg{width:100%;opacity:.42;filter:blur(1.5px)}
+#tsub{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse 22% 16% at 50% 38%,rgba(230,226,214,.12),transparent 70%)}
+.tfog{position:absolute;width:46vw;height:30vw;border-radius:50%;background:radial-gradient(rgba(220,225,230,.18),transparent 70%);filter:blur(6px);opacity:0;transition:opacity 2s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"><span id="where">あかり整理サービス</span><b id="clock"></b><button id="snd">音 ON</button></div>
+  <div id="stage"><svg id="bg" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice"></svg><div id="form"></div></div>
+  <div id="low">
+    <div id="txt"><div id="name"></div><div id="tt"></div><div id="next">▼</div></div>
+    <div id="ch"></div>
+  </div>
+</div>
+<div id="ov"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* ================= 背景 ================= */
+const VIG=`<rect width="360" height="300" fill="url(#vig)" pointer-events="none"/>`;
+const DEFS=`<defs><radialGradient id="vig" cx="50%" cy="50%" r="72%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".8"/></radialGradient>
+<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8dcc0"/><stop offset="1" stop-color="#b9ab8c"/></linearGradient></defs>`;
+function tat(y,c){let s='';for(let i=0;i<5;i++)s+=`<line x1="${-60+i*110}" y1="300" x2="${60+i*60}" y2="${y}" stroke="${c}"/>`;return s;}
+const ROOMS={
+  washitsu:`<rect width="360" height="300" fill="#4a4436"/><rect y="200" width="360" height="100" fill="#6b6446"/>${tat(200,'#57513a')}
+    <rect x="130" y="40" width="110" height="80" fill="#b8c4cc" stroke="#3a3326" stroke-width="4"/><line x1="185" y1="40" x2="185" y2="120" stroke="#3a3326" stroke-width="3"/>
+    <rect x="18" y="80" width="62" height="120" fill="#2b2117"/><rect x="26" y="92" width="46" height="40" fill="#5a4220"/><rect x="40" y="102" width="18" height="24" fill="#2b2117"/>
+    <rect x="272" y="60" width="78" height="140" fill="#5a4630"/><rect x="278" y="68" width="66" height="54" fill="#8b9aa0" opacity=".5"/><rect x="278" y="130" width="66" height="64" fill="#4a3826"/>
+    <ellipse cx="180" cy="238" rx="70" ry="18" fill="#4a3220"/><rect x="120" y="238" width="6" height="26" fill="#3a2618"/><rect x="234" y="238" width="6" height="26" fill="#3a2618"/>
+    <rect x="96" y="150" width="34" height="26" fill="#2a2a2a"/><rect x="100" y="153" width="26" height="19" fill="#3d4448"/>
+    <path d="M40 260 L120 256 L130 290 L30 296Z" fill="#8a8680"/><rect x="200" y="60" width="24" height="30" fill="#eae2cc"/>`,
+  trash:`<rect width="360" height="300" fill="#57534a"/><rect y="205" width="360" height="95" fill="#6a5a44"/>
+    <rect x="200" y="36" width="120" height="86" fill="#9aa6ae" stroke="#2f2c26" stroke-width="4"/><path d="M200 36 L230 36 L222 122 L200 122Z" fill="#7a6a5a"/>
+    <rect x="20" y="150" width="120" height="70" fill="#5c5a66"/><rect x="20" y="140" width="40" height="22" fill="#d8d2c6"/>
+    <rect x="250" y="150" width="90" height="60" fill="#4a3c2c"/><rect x="262" y="128" width="54" height="30" fill="#222"/>
+    ${[[30,250,40],[80,262,46],[140,248,38],[190,268,48],[250,258,44],[300,272,40],[120,284,40],[60,286,36],[220,286,40],[170,232,30]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.62}" fill="${['#2d3236','#3a3f3a','#e6e2d6','#27292e'][x%4]}" opacity=".95"/>`).join('')}`,
+  house:`<rect width="360" height="300" fill="#6a6250"/><rect y="210" width="360" height="90" fill="#7a6e4c"/>${tat(210,'#665c3e')}
+    ${Array.from({length:60},(_,i)=>`<rect x="${10+(i*37)%340}" y="${20+Math.floor(i/10)*28+(i%3)*4}" width="16" height="15" fill="${['#e8d77a','#e8b4a0','#b8d4a0'][i%3]}" opacity=".85" transform="rotate(${(i%5)-2} ${18+(i*37)%340} ${28+Math.floor(i/10)*28})"/>`).join('')}
+    <rect x="24" y="118" width="70" height="92" fill="#2b2117"/><rect x="36" y="132" width="46" height="42" fill="#5a4220"/>
+    <rect x="270" y="96" width="76" height="114" fill="#5a4630"/>${[0,1,2,3].map(r=>`<rect x="276" y="${104+r*26}" width="64" height="20" fill="#7a5e40"/>`).join('')}
+    <rect x="140" y="230" width="90" height="40" fill="#4a3220"/>`,
+  burnt:`<rect width="360" height="300" fill="#3a3632"/><rect y="200" width="360" height="100" fill="#2e2a24"/>
+    <path d="M0 0 Q60 40 40 120 Q90 90 120 160 Q140 60 200 40 L200 0Z" fill="#1a1612" opacity=".85"/><path d="M240 0 Q260 80 300 60 Q330 120 360 90 L360 0Z" fill="#1a1612" opacity=".6"/>
+    <rect x="150" y="50" width="100" height="74" fill="#5b5f63" stroke="#1f1c18" stroke-width="4"/><line x1="150" y1="50" x2="250" y2="124" stroke="#2a2a2a"/>
+    <rect x="96" y="30" width="16" height="170" fill="#5a4630"/>${[0,1,2].map(i=>`<line x1="96" y1="${110-i*12}" x2="112" y2="${110-i*12}" stroke="#d8d0be" stroke-width="1.5"/>`).join('')}
+    <rect x="268" y="96" width="80" height="104" fill="#2a241c"/><line x1="308" y1="96" x2="308" y2="200" stroke="#14110d"/>
+    <rect x="30" y="226" width="70" height="40" fill="#24201a"/><rect x="200" y="240" width="54" height="30" fill="#8a2a22" opacity=".7"/>`,
+  own:`<rect width="360" height="300" fill="#3c4048"/><rect y="205" width="360" height="95" fill="#5a4c3a"/>
+    <rect x="150" y="40" width="100" height="80" fill="#1a2232" stroke="#222" stroke-width="4"/><rect x="164" y="88" width="8" height="8" fill="#c9a85a" opacity=".7"/>
+    <rect x="16" y="160" width="140" height="64" fill="#4c5468"/><rect x="16" y="150" width="46" height="20" fill="#d8d6d0"/><path d="M60 168 L150 164 L156 224 L60 224Z" fill="#6a7290"/>
+    <rect x="262" y="140" width="84" height="12" fill="#5a4630"/><rect x="268" y="152" width="6" height="72" fill="#4a3826"/><rect x="334" y="152" width="6" height="72" fill="#4a3826"/>
+    <rect x="280" y="112" width="40" height="28" fill="#1e1e22"/><rect x="40" y="250" width="80" height="34" fill="#a89a80"/>`
+};
+const SCENES={
+  dark:'<rect width="360" height="300" fill="#000"/>',
+  office:`<rect width="360" height="300" fill="#7a8692"/><rect y="180" width="360" height="120" fill="#4a4a46"/><rect x="40" y="100" width="200" height="110" fill="#e8e6e0"/><rect x="200" y="120" width="80" height="60" fill="#e8e6e0"/>
+    <rect x="210" y="126" width="56" height="30" fill="#3a4a5a"/><circle cx="90" cy="212" r="20" fill="#222"/><circle cx="230" cy="212" r="20" fill="#222"/><text x="140" y="150" font-size="18" text-anchor="middle" fill="#c45a2a" font-family="sans-serif" font-weight="700">あかり整理</text>`,
+  home:`<rect width="360" height="300" fill="#15171c"/><rect y="205" width="360" height="95" fill="#1d1a16"/><rect x="150" y="40" width="100" height="80" fill="#0a0e18" stroke="#111" stroke-width="4"/>
+    <rect x="16" y="160" width="140" height="64" fill="#23262e"/><rect x="262" y="140" width="84" height="12" fill="#2a241c"/><rect x="280" y="112" width="40" height="28" fill="#c8d0e0" opacity=".25"/>
+    <circle cx="300" cy="126" r="70" fill="#a8b8d8" opacity=".06"/>`,
+  care:`<rect width="360" height="300" fill="url(#sun)"/><rect y="200" width="360" height="100" fill="#b8a888"/><rect x="40" y="40" width="130" height="110" fill="#f4efe2" stroke="#9a8e74" stroke-width="4"/>
+    <rect x="210" y="150" width="90" height="70" fill="#8a9aa8"/><circle cx="255" cy="132" r="16" fill="#3a3228"/><path d="M228 200 Q255 146 282 200Z" fill="#6a5a4a"/>`,
+  dawn:`<rect width="360" height="300" fill="#8b98ad"/><rect y="170" width="360" height="130" fill="#47505e"/><rect x="40" y="96" width="90" height="80" fill="#59616f"/><rect x="200" y="70" width="120" height="104" fill="#525a68"/><circle cx="296" cy="196" r="44" fill="#f2dfb5" opacity=".45"/>`
+};
+let curBg='';
+function setBg(svg,key){if(key&&key===curBg)return;curBg=key||'';try{ambFor(curBg)}catch(e){}const b=$('bg');b.style.opacity=0;setTimeout(()=>{b.innerHTML=DEFS+svg+VIG;b.style.opacity=1;},200);}
+const scene=k=>setBg(SCENES[k],k);
+
+/* ================= 音 ================= */
+let audio=null,muted=false,NB=null;
+function makeIR(sec,decay){const r=audio.sampleRate,n=Math.floor(r*sec),b=audio.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)*(i<r*.004?i/(r*.004):1);}return b;}
+function nbuf(){if(!NB){NB=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate);const d=NB.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.25;}}return NB;}
+function initAudio(){
+  if(audio)return;
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;audio=new C();
+    const out=audio.createGain();out.gain.value=muted?0:1;
+    const comp=audio.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=5;comp.attack.value=.005;comp.release.value=.25;
+    out.connect(comp);comp.connect(audio.destination);audio.out=out;
+    const bus=audio.createGain();bus.connect(out);audio.master=bus;
+    const conv=audio.createConvolver();conv.buffer=makeIR(1.8,3);const rg=audio.createGain();rg.gain.value=.22;
+    bus.connect(conv);conv.connect(rg);rg.connect(out);audio.rev=rg;
+    // 低く揺れる不安なパッド
+    const pad=audio.createGain();pad.gain.value=.0001;pad.connect(out);audio.pad=pad;
+    const lp=audio.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;lp.Q.value=3;lp.connect(pad);
+    const lfo=audio.createOscillator(),lg=audio.createGain();lfo.frequency.value=.04;lg.gain.value=140;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
+    [55,55.35,65.4,82.4,103.6].forEach((f,i)=>{const o=audio.createOscillator();o.type=i%2?'sawtooth':'triangle';o.frequency.value=f;const g=audio.createGain();g.gain.value=i%2?.018:.05;o.connect(g);g.connect(lp);o.start();});
+    pad.gain.setTargetAtTime(.25,audio.currentTime,5);
+  }catch(e){audio=null}
+}
+const T=()=>audio.currentTime;
+function PAN(p,muffle){const s=audio.createStereoPanner();s.pan.value=p||0;if(muffle){const f=audio.createBiquadFilter();f.type='lowpass';f.frequency.value=muffle;f.connect(s);s.connect(audio.master);return f;}s.connect(audio.master);return s;}
+function env(g,t,a,peak,len){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(peak,.0002),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+len);}
+function nz(t,len,type,freq,q,peak,dest,a){const s=audio.createBufferSource();s.buffer=nbuf();const f=audio.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||1;const g=audio.createGain();env(g,t,a||.004,peak,len);s.connect(f);f.connect(g);g.connect(dest||audio.master);s.start(t,Math.random()*2);s.stop(t+len+.05);return f;}
+function osc(t,len,type,f0,f1,peak,dest,a){const o=audio.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+len);const g=audio.createGain();env(g,t,a||.004,peak,len);o.connect(g);g.connect(dest||audio.master);o.start(t);o.stop(t+len+.05);}
+function tone(f,len,v,at,type){if(!audio)return;osc(at||T(),len,type||'sine',f,0,v);}
+
+/* --- 人の声（母音の響きで合成） --- */
+const VOW=[[800,1150,2900],[350,2000,2800],[325,700,2530],[450,1700,2600],[450,800,2830]];
+function voice(dur,o){
+  if(!audio)return;o=o||{};const t0=T()+.02,pitch=o.pitch||210,vol=o.vol||.4;
+  const dest=PAN(o.pan||0,o.muffle||0);
+  const amp=audio.createGain();amp.gain.value=.0001;amp.connect(dest);
+  const fs=[0,1,2].map(i=>{const f=audio.createBiquadFilter();f.type='bandpass';f.Q.value=o.whisper?6:9;const g=audio.createGain();g.gain.value=[1,.55,.25][i];f.connect(g);g.connect(amp);return f;});
+  let src;
+  if(o.whisper){src=audio.createBufferSource();src.buffer=nbuf();src.loop=true;src.start(t0,Math.random());}
+  else{src=audio.createOscillator();src.type='sawtooth';src.frequency.value=pitch;src.start(t0);
+    const vib=audio.createOscillator(),vg=audio.createGain();vib.frequency.value=5.5;vg.gain.value=pitch*.015;vib.connect(vg);vg.connect(src.frequency);vib.start(t0);vib.stop(t0+dur+.3);
+    const br=audio.createBufferSource();br.buffer=nbuf();br.loop=true;const bg=audio.createGain();bg.gain.value=.15;br.connect(bg);fs.forEach(f=>bg.connect(f));br.start(t0);br.stop(t0+dur+.3);}
+  fs.forEach(f=>src.connect(f));
+  let t=0,phrase=0;
+  while(t<dur){
+    const syl=.09+Math.random()*.1,v=VOW[Math.floor(Math.random()*5)];
+    fs.forEach((f,i)=>f.frequency.setTargetAtTime(v[i]*(o.whisper?1.05:1),t0+t,.025));
+    if(!o.whisper){const p=pitch*(1.12-phrase*.18)*(1+(Math.random()-.5)*.08);src.frequency.setTargetAtTime(p,t0+t,.04);}
+    amp.gain.setTargetAtTime(vol*(o.whisper?1.6:1),t0+t,.015);amp.gain.setTargetAtTime(vol*.15,t0+t+syl*.75,.02);
+    t+=syl;phrase+=syl/1.4;
+    if(phrase>1){phrase=0;amp.gain.setTargetAtTime(.0001,t0+t,.04);t+=.25+Math.random()*.5;}
+  }
+  amp.gain.setTargetAtTime(.0001,t0+dur,.06);src.stop(t0+dur+.4);
+}
+
+/* --- 生活音 --- */
+function step1(t,pan,vol,muffle){const d=PAN(pan,muffle);nz(t,.08,'bandpass',170,1.3,vol,d);nz(t+.035,.05,'bandpass',700,2,vol*.35,d);osc(t,.13,'sine',85,45,vol*.7,d);}
+function knock1(t,pan,vol,muffle){const d=PAN(pan,muffle);nz(t,.1,'bandpass',750,3,vol,d);osc(t,.16,'sine',200,150,vol*.7,d);nz(t,.03,'highpass',2600,1,vol*.35,d);}
+const EV={
+  steps:()=>{const t=T();for(let i=0;i<7;i++)step1(t+i*.58+Math.random()*.04,(Math.random()-.5)*.4,.22,320);},
+  steps2:()=>{const t=T();for(let i=0;i<6;i++){step1(t+i*.62,-.35,.2,0);step1(t+i*.62+.31,.15,.16,0);}},
+  door:()=>{const t=T(),d=PAN(.6,500);osc(t,.25,'sine',70,40,.5,d);nz(t,.12,'lowpass',400,1,.5,d);nz(t+.09,.04,'highpass',3000,1,.2,PAN(.6));},
+  drip:()=>{const t=T(),d=PAN(-.3);for(let i=0;i<3;i++)osc(t+i*(.8+Math.random()*.4),.07,'sine',1700,550,.07,d);},
+  car:()=>{const t=T(),s=audio.createBufferSource();s.buffer=nbuf();s.loop=true;const f=audio.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(250,t);f.frequency.linearRampToValueAtTime(1100,t+2);f.frequency.linearRampToValueAtTime(220,t+4.5);
+    const g=audio.createGain();env(g,t,2,.22,4.5);const p=audio.createStereoPanner();const dir=Math.random()<.5?1:-1;p.pan.setValueAtTime(-.9*dir,t);p.pan.linearRampToValueAtTime(.9*dir,t+4.5);
+    s.connect(f);f.connect(g);g.connect(p);p.connect(audio.master);s.start(t);s.stop(t+4.7);osc(t+1.2,2.2,'sawtooth',95,70,.015,PAN(0,300));},
+  train:()=>{const t=T(),d=PAN(.5,380);nz(t,6,'lowpass',120,1,.12,d,2);for(let i=0;i<12;i++){nz(t+.8+i*.4,.12,'bandpass',300,2,.12,d);nz(t+.8+i*.4+.14,.12,'bandpass',260,2,.09,d);}},
+  chime:()=>{const t=T(),d=PAN(-.4);for(let i=0;i<4;i++){osc(t+i*.55,.1,'sine',2400,0,.03,d);osc(t+i*.55+.12,.12,'sine',1700,0,.03,d);}},
+  ding:()=>{const t=T();[[1047,1],[2620,.3],[1319,.8],[3300,.2]].forEach(([f,v],i)=>osc(t+(i>1?.35:0),1.8,'sine',f,0,.07*v));},
+  pon:()=>{const t=T();osc(t,.18,'sine',1568,0,.09);osc(t+.09,.35,'sine',2349,0,.07);},
+  vib:()=>{const t=T(),d=PAN(.2);for(let i=0;i<2;i++){const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=150;g.gain.setValueAtTime(.0001,t+i*.9);g.gain.exponentialRampToValueAtTime(.05,t+i*.9+.02);g.gain.setValueAtTime(.05,t+i*.9+.45);g.gain.exponentialRampToValueAtTime(.0001,t+i*.9+.5);const f=audio.createBiquadFilter();f.type='lowpass';f.frequency.value=400;o.connect(f);f.connect(g);g.connect(d);o.start(t+i*.9);o.stop(t+i*.9+.55);}},
+  micro:()=>{const t=T(),d=PAN(-.4);for(let i=0;i<3;i++)osc(t+i*.4,.18,'square',2000,0,.03,d);},
+  chop:()=>{const t=T(),d=PAN(-.35);for(let i=0;i<4;i++){const tt=t+i*.16+Math.random()*.06;osc(tt,.06,'sine',3100+Math.random()*900,0,.05,d);nz(tt,.02,'highpass',4000,1,.08,d);}},
+  kettle:()=>{const t=T(),d=PAN(-.45);nz(t,4,'bandpass',600,.8,.05,d,1.5);for(let i=0;i<20;i++)osc(t+1.5+Math.random()*2.5,.04,'sine',300+Math.random()*500,0,.03,d);
+    const o=audio.createOscillator(),l=audio.createOscillator(),lg=audio.createGain(),g=audio.createGain();o.frequency.value=2250;l.frequency.value=7;lg.gain.value=35;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(.0001,t+2.5);g.gain.exponentialRampToValueAtTime(.04,t+4.5);g.gain.exponentialRampToValueAtTime(.0001,t+6);o.connect(g);g.connect(d);o.start(t+2.5);l.start(t+2.5);o.stop(t+6.1);l.stop(t+6.1);},
+  typing:()=>{const t=T(),d=PAN(.65,2500);let tt=t;for(let i=0;i<22;i++){tt+=.07+Math.random()*.12;nz(tt,.025,'bandpass',2500+Math.random()*1500,2,.09,d);if(Math.random()<.1)tt+=.4;}},
+  tv:()=>{voice(4.5,{pan:.75,muffle:650,pitch:125,vol:.22});nz(T(),4.5,'bandpass',400,.6,.02,PAN(.75,650),.5);if(Math.random()<.4)setTimeout(()=>{if(audio)nz(T(),1.2,'bandpass',1500,.5,.05,PAN(.75,700),.2)},3000);},
+  voice:()=>voice(2.4,{pan:-.8,muffle:800,pitch:230,vol:.32}),
+  whisper:(len)=>voice(len||1.6,{pan:-.15,whisper:true,vol:.14}),
+  water:()=>{const t=T(),d=PAN(-.4),s=audio.createBufferSource();s.buffer=nbuf();s.loop=true;const f=audio.createBiquadFilter();f.type='bandpass';f.frequency.value=1300;f.Q.value=.7;const g=audio.createGain();env(g,t,.1,.12,2.6);const l=audio.createOscillator(),lg=audio.createGain();l.frequency.value=13;lg.gain.value=300;l.connect(lg);lg.connect(f.frequency);s.connect(f);f.connect(g);g.connect(d);s.start(t);l.start(t);s.stop(t+2.8);l.stop(t+2.8);},
+  breath:()=>{const t=T(),d=PAN(-.1);[0,1.9,3.8].forEach(x=>{nz(t+x,1.1,'bandpass',550,1.2,.09,d,.5);nz(t+x+.1,.9,'bandpass',1800,2,.03,d,.4);});},
+  knock:()=>{const t=T();knock1(t,-.75,.45,1600);knock1(t+.34,-.75,.45,1600);},
+  knock3:()=>{const t=T();[0,.32,.64].forEach(x=>knock1(t+x,.1,.55,0));},
+  chain:()=>{const t=T(),d=PAN(.2);for(let i=0;i<7;i++)osc(t+i*.045,.12,'sine',2600+Math.random()*2200,0,.05,d);nz(t+.38,.06,'highpass',2500,1,.25,d);osc(t+.4,.2,'sine',90,50,.3,d);},
+  clocktick:()=>{const t=T(),d=PAN(.7,2600);for(let i=0;i<10;i++)nz(t+i*.5,.012,'highpass',4500,1,i%2?.08:.12,d);},
+  heart:()=>{const t=T(),d=PAN(0,200);for(let i=0;i<6;i++){osc(t+i*.85,.15,'sine',62,38,.45,d);osc(t+i*.85+.2,.15,'sine',55,35,.32,d);}},
+  phone:()=>{const t=T(),d=PAN(.15,3000);for(let i=0;i<2;i++){const o=audio.createOscillator(),m=audio.createOscillator(),mg=audio.createGain(),g=audio.createGain();o.frequency.value=400;m.frequency.value=16;mg.gain.value=.5;m.connect(mg);mg.connect(g.gain);g.gain.value=.0001;g.gain.setValueAtTime(.04,t+i*3);g.gain.setValueAtTime(.0001,t+i*3+1);o.connect(g);g.connect(d);o.start(t+i*3);m.start(t+i*3);o.stop(t+i*3+1.05);m.stop(t+i*3+1.05);}},
+  sting:()=>{const t=T();nz(t,.7,'bandpass',900,.5,.12,audio.master,.65);
+    osc(t+.7,3.5,'sine',52,28,.55);
+    [196,207.6,277,293.7,369].forEach(f=>{const o=audio.createOscillator(),g=audio.createGain(),fl=audio.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f,t+.7);o.frequency.linearRampToValueAtTime(f*1.03,t+3.5);fl.type='lowpass';fl.frequency.setValueAtTime(2400,t+.7);fl.frequency.exponentialRampToValueAtTime(300,t+3.5);env(g,t+.7,.02,.025,3.2);o.connect(fl);fl.connect(g);g.connect(audio.master);o.start(t+.7);o.stop(t+4);});},
+  crash:()=>{const t=T();nz(t,.5,'lowpass',1800,.7,.5);nz(t,.25,'highpass',3000,1,.25);osc(t,.3,'sine',80,40,.5);for(let i=0;i<6;i++)osc(t+.05+i*.04,.2,'sine',2000+Math.random()*3000,0,.04);},
+  tvstop:()=>{if(ambName==='home'){stopAmb();startAmb('homeq');}}
+};
+const SFX={};
+Object.keys(EV).forEach(k=>{SFX[k]=()=>{if(audio)try{EV[k]()}catch(e){}};});
+$('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'音 OFF':'音 ON';if(audio)audio.out.gain.value=muted?0:1;};
+
+/* --- 場所ごとの環境音 --- */
+let ambNodes=[],ambTimer=null,ambName='';
+function loopNoise(type,freq,q,gain,dest,lfoRate,lfoAmt){const s=audio.createBufferSource();s.buffer=nbuf();s.loop=true;const f=audio.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||.7;const g=audio.createGain();g.gain.value=gain;s.connect(f);f.connect(g);g.connect(dest);s.start(0,Math.random()*2);
+  if(lfoRate){const l=audio.createOscillator(),lg=audio.createGain();l.frequency.value=lfoRate;lg.gain.value=gain*(lfoAmt||.5);l.connect(lg);lg.connect(g.gain);l.start();ambNodes.push({s:l,g:lg});}return {s,g};}
+function hum(freqs,gain,dest,trem){return freqs.map((fr,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=fr;g.gain.value=gain/(i+1);o.connect(g);g.connect(dest);o.start();if(trem){const l=audio.createOscillator(),lg=audio.createGain();l.frequency.value=trem;lg.gain.value=gain/(i+1)*.4;l.connect(lg);lg.connect(g.gain);l.start();ambNodes.push({s:l,g:lg});}return {s:o,g};});}
+const fridge=d=>hum([50,100,150,200],.016,PAN(-.5,400),.3);
+const AMB={
+  home:{rev:.22,layers:d=>[...fridge(d),loopNoise('lowpass',160,.7,.09,d,.07,.4),loopNoise('bandpass',420,.5,.02,PAN(.5),.05,.6)],ev:()=>G&&G.c>=2?['tv','steps','drip','chop','water','voice','car','train','door','vib']:['tv','steps','drip','car','train','door','micro'],every:[5,11]},
+  homeq:{rev:.3,layers:d=>[...fridge(d),loopNoise('lowpass',130,.7,.05,d)],ev:()=>['drip','chop','voice','steps2','clocktick','breath'],every:[6,12]},
+  street:{rev:.12,layers:d=>[loopNoise('lowpass',380,.7,.16,d,.11,.5),loopNoise('bandpass',1700,.6,.018,d),loopNoise('lowpass',90,.7,.1,d)],ev:()=>['car','car','chime','train','ding'],every:[2.5,6]},
+  tower:{rev:.35,layers:d=>[loopNoise('bandpass',260,.8,.05,d),...hum([120,240],.008,d)],ev:()=>['ding','steps','door','drip'],every:[6,12]},
+  thin:{rev:.2,layers:d=>[loopNoise('lowpass',180,.7,.07,d,.06,.4)],ev:()=>['clocktick','tv','steps','voice','water','door'],every:[4,9]},
+  girl:{rev:.22,layers:d=>[...fridge(d),loopNoise('lowpass',240,.7,.05,d)],ev:()=>['drip','pon','steps','car','micro'],every:[6,12]},
+  office30:{rev:.45,layers:d=>[loopNoise('bandpass',300,.8,.05,d),...hum([120,240],.007,d)],ev:()=>['typing','ding','steps','typing'],every:[5,10]},
+  share:{rev:.2,layers:d=>[loopNoise('lowpass',200,.7,.06,d,.06,.4),...hum([50,100],.01,PAN(.4,400))],ev:()=>['steps','voice','door','typing','water','tv','micro'],every:[3,7]},
+  booth:{rev:.08,layers:d=>[loopNoise('lowpass',1100,.7,.07,d),...hum([180,360],.006,d)],ev:()=>['typing','typing','voice','door','micro'],every:[3,7]},
+  own:{rev:.28,layers:d=>[...fridge(d),loopNoise('lowpass',150,.7,.06,d)],ev:()=>['voice','steps2','chop','kettle','drip','clocktick','breath'],every:[4,9]},
+  cam:{rev:.05,layers:d=>[...hum([60,120,180,240],.016,d),loopNoise('highpass',5500,.7,.03,d)],ev:()=>[],every:[9,9]},
+  care:{rev:.25,layers:d=>[loopNoise('lowpass',300,.7,.035,d)],ev:()=>['drip','chime'],every:[8,14]},
+  silent:{rev:.3,layers:()=>[],ev:()=>[],every:[9,9]}
+};
+function stopAmb(){ambNodes.forEach(n=>{try{n.g.gain.setTargetAtTime(.0001,T(),.4);const s=n.s;setTimeout(()=>{try{s.stop()}catch(e){}},2000);}catch(e){}});ambNodes=[];clearTimeout(ambTimer);ambName='';}
+function startAmb(name){
+  if(!audio)return;const A=AMB[name];if(!A)return;ambName=name;
+  audio.rev.gain.setTargetAtTime(A.rev,T(),.5);
+  const bus=audio.createGain();bus.gain.value=.0001;bus.connect(audio.master);bus.gain.setTargetAtTime(1,T(),.8);
+  ambNodes=ambNodes.concat(A.layers(bus));ambNodes.push({s:{stop(){}},g:bus});
+  const tick=()=>{const list=A.ev();if(list.length)SFX[list[Math.floor(Math.random()*list.length)]]();ambTimer=setTimeout(tick,(A.every[0]+Math.random()*(A.every[1]-A.every[0]))*1000);};
+  ambTimer=setTimeout(tick,2500);
+}
+function ambFor(key){
+  if(!audio)return;let n='silent';
+  if(key==='home')n='home';else if(key==='office')n='street';else if(key==='care'||key==='dawn')n='care';
+  else if(key.startsWith('room'))n=(CS&&AMB[CS.room])?CS.room:(CS&&CS.room==='man'?'thin':'home');
+  else if(key.startsWith('s_cam')||key.startsWith('s_mimamori'))n='cam';else if(key.startsWith('s_'))return;
+  if(n===ambName)return;stopAmb();startAmb(n);
+}
+
+let CS=null;
+
+/* ================= 文章エンジン ================= */
+let queue=[],qi=0,after=null,typing=null,full='';
+function say(){
+  if(qi>=queue.length){const c=after;after=null;$('next').style.display='none';c&&c();return;}
+  let L=queue[qi];
+  if(L.startsWith('!')){qi++;const [k,v]=L.slice(1).split(':');if(k==='bg')scene(v);else if(k==='scr')setBg(SCR[v](),'s_'+v);else if(k==='room')setRoom();else if(k==='where')$('where').textContent=v;else if(SFX[k])SFX[k]();return say();}
+  let nm='';const p=L.indexOf('|');if(p>0){nm=L.slice(0,p);L='「'+L.slice(p+1)+'」';}
+  if(nm==='？？？'&&audio)SFX.whisper&&EV.whisper(Math.min(3,.4+L.length*.1));
+  $('name').textContent=nm;full=L;const tt=$('tt');tt.textContent='';$('next').style.display='none';
+  let i=0;clearInterval(typing);
+  typing=setInterval(()=>{i+=1;tt.textContent=full.slice(0,i);if(i>=full.length){clearInterval(typing);typing=null;$('next').style.display='block';}},48);
+}
+function play(lines,cb){$('ch').innerHTML='';queue=lines;qi=0;after=cb;say();}
+function tapTxt(){if(!after&&qi>=queue.length)return;if(typing){clearInterval(typing);typing=null;$('tt').textContent=full;$('next').style.display='block';return;}qi++;say();}
+$('txt').onclick=tapTxt;
+function buttons(list,rowMode){
+  $('next').style.display='none';const ch=$('ch');ch.innerHTML='';let wrap=ch;
+  if(rowMode){wrap=document.createElement('div');wrap.className='row';ch.appendChild(wrap);}
+  list.forEach(c=>{const b=document.createElement('button');b.className='cb '+(c.cls||'');b.innerHTML=c.t;b.onclick=()=>{ch.innerHTML='';c.f();};wrap.appendChild(b);});
+}
+function text(t,nm){clearInterval(typing);typing=null;$('name').textContent=nm||'';$('tt').textContent=t;$('next').style.display='none';queue=[];qi=0;after=null;}
+
+/* ================= 状態 ================= */
+let G=null;
+const SAVEK='futari2_save',ENDK='futari2_end';
+function newGame(){G={c:0,conn:0,replied:false};}
+function save(){try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(SAVEK)||'null')}catch(e){return null}}
+let seenEnds=[];try{seenEnds=JSON.parse(localStorage.getItem(ENDK)||'[]')}catch(e){}
+
+/* ================= 都会の部屋 ================= */
+ROOMS.tower=`<rect width="360" height="300" fill="#d8d6d0"/><rect y="215" width="360" height="85" fill="#8a7a66"/>
+ <rect x="20" y="20" width="320" height="170" fill="#9fb4c8"/>${Array.from({length:22},(_,i)=>`<rect x="${26+i*14.5}" y="${110+((i*37)%50)}" width="11" height="${80-((i*37)%50)}" fill="#7d8fa2"/>`).join('')}
+ ${[100,180,260].map(x=>`<rect x="${x}" y="20" width="4" height="170" fill="#cfcac0"/>`).join('')}<rect x="20" y="186" width="320" height="6" fill="#bdb8ae"/>
+ <rect x="40" y="200" width="150" height="40" fill="#3c3c40"/><rect x="40" y="190" width="150" height="14" fill="#4a4a50"/><rect x="230" y="226" width="80" height="8" fill="#2a2a2a"/>
+ <path d="M250 214 L256 226 L262 214Z" fill="#e8e6f0" opacity=".8"/><path d="M276 214 L282 226 L288 214Z" fill="#e8e6f0" opacity=".8"/>`;
+ROOMS.thin=ROOMS.own.replace('#3c4048','#6a665c').replace('#5a4c3a','#5c5446').replace('#4c5468','#7a7464').replace('#6a7290','#8a8270')+`${Array.from({length:14},(_,i)=>`<rect x="${300+(i%2)*24}" y="${30+i*10}" width="18" height="2" fill="#4a463c"/>`).join('')}`;
+ROOMS.girl=ROOMS.own.replace('#3c4048','#d8c8cc').replace('#5a4c3a','#a89488').replace('#4c5468','#e8b8c8').replace('#6a7290','#f0d0dc').replace('#1a2232','#b8d0e0');
+ROOMS.booth=`<rect width="360" height="300" fill="#24242c"/><rect x="40" y="0" width="280" height="300" fill="#34343e"/><rect x="40" y="200" width="280" height="100" fill="#2a2a30"/>
+ <rect x="80" y="90" width="200" height="110" fill="#111"/><rect x="90" y="98" width="180" height="92" fill="#1c2c44"/><rect x="60" y="200" width="240" height="14" fill="#3a3a44"/>
+ <rect x="110" y="230" width="140" height="50" fill="#4a3a3a"/><rect x="250" y="178" width="18" height="22" fill="#8a6a3a"/><rect x="274" y="178" width="18" height="22" fill="#8a6a3a"/>
+ <rect x="40" y="0" width="6" height="300" fill="#555"/><rect x="314" y="0" width="6" height="300" fill="#555"/>`;
+
+ROOMS.office30=`<rect width="360" height="300" fill="#1a2230"/><rect x="0" y="30" width="360" height="130" fill="#0e1626"/>${Array.from({length:30},(_,i)=>`<rect x="${(i*53)%360}" y="${60+(i*29)%80}" width="3" height="3" fill="#e8d090" opacity=".7"/>`).join('')}<rect y="160" width="360" height="140" fill="#3a3e46"/>${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>`<rect x="${10+c*72}" y="${172+r*30}" width="58" height="14" fill="#5a5e66"/>`).join('')).join('')}<rect x="290" y="158" width="18" height="14" fill="#cfd8e8"/><rect x="312" y="162" width="8" height="10" fill="#e8e2d8"/>`;
+ROOMS.share=ROOMS.own.replace('#3c4048','#5e5a52').replace('#5a4c3a','#4a4238').replace('#4c5468','#3a5a4a').replace('#6a7290','#4a6a5a')+'<rect x="60" y="226" width="90" height="20" rx="8" fill="#5a6a8a"/>';
+/* ================= 画面（カメラ・SNSなど） ================= */
+const SCAN=`<defs><pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1.4" fill="rgba(0,0,0,.28)"/></pattern></defs>`;
+const mono=(x,y,t,s,anc)=>`<text x="${x}" y="${y}" font-family="monospace" font-size="${s||13}" ${anc?'text-anchor="'+anc+'"':''} fill="#dcf2dc">${t}</text>`;
+const woman=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k||1})"><ellipse cx="0" cy="0" rx="9" ry="11" fill="#0a0c0a"/><path d="M-10 -2 Q-12 30 -8 46 L8 46 Q12 30 10 -2Z" fill="#0a0c0a"/><path d="M-12 30 L-16 100 L16 100 L12 30Z" fill="#1a1e1a"/></g>`;
+const worker=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k||1})"><circle cx="0" cy="0" r="9" fill="#4a524a"/><path d="M-14 12 L14 12 L18 70 L-18 70Z" fill="#5a625a"/><rect x="-14" y="70" width="12" height="34" fill="#3a423a"/><rect x="2" y="70" width="12" height="34" fill="#3a423a"/></g>`;
+function cctv(cam,time,body){return SCAN+`<rect width="360" height="300" fill="#121612"/>${body}<rect width="360" height="300" fill="url(#scan)" pointer-events="none"/><rect width="360" height="300" fill="#7a9a7a" opacity=".12"/>${mono(12,22,cam)}${mono(348,22,time,13,'end')}<circle cx="18" cy="284" r="4" fill="#e33"/>${mono(28,288,'REC',11)}`;}
+const ev=(extra)=>`<rect x="60" y="30" width="240" height="240" fill="#3a403a"/><path d="M0 0 L60 30 L60 270 L0 300Z" fill="#2c322c"/><path d="M360 0 L300 30 L300 270 L360 300Z" fill="#2c322c"/><path d="M0 300 L60 270 L300 270 L360 300Z" fill="#4a504a"/><rect x="250" y="120" width="26" height="60" fill="#2a2f2a"/>${extra||''}`;
+function phone(body){return `<rect width="360" height="300" fill="#0c0c10"/><rect x="70" y="-10" width="220" height="330" rx="22" fill="#f4f2f0"/><rect x="70" y="-10" width="220" height="40" rx="0" fill="#fff"/>${body}`;}
+function post(user,img,cap,when,likes){return phone(`<circle cx="94" cy="44" r="11" fill="#e8b8c8"/><text x="112" y="49" font-size="12" font-family="sans-serif" fill="#222">${user}</text>
+ <rect x="80" y="62" width="200" height="150" fill="#ddd"/>${img}<text x="84" y="232" font-size="12" font-family="sans-serif" fill="#222">♡ ${likes}</text><text x="84" y="252" font-size="13" font-family="sans-serif" fill="#111">${cap}</text><text x="84" y="272" font-size="10" font-family="sans-serif" fill="#999">${when}</text>`);}
+const SCR={
+  box:()=>`<rect width="360" height="300" fill="#2a2c30"/><text x="180" y="30" font-size="14" text-anchor="middle" fill="#ddd" font-family="sans-serif">宅配ボックス　BAY TOWER</text>${Array.from({length:24},(_,i)=>{const x=30+(i%6)*52,y=46+Math.floor(i/6)*60,on=[2,3,8,9,14,15,20,21,4,10,16].includes(i);return `<rect x="${x}" y="${y}" width="46" height="54" fill="#8a8e94" stroke="#555"/><circle cx="${x+38}" cy="${y+10}" r="4" fill="${on?'#f33':'#363'}"/><text x="${x+6}" y="${y+48}" font-size="9" fill="#222" font-family="sans-serif">${on?'3205':''}</text>`}).join('')}`,
+  cam1:()=>cctv('CAM-07  EV-B','2026/02/11 22:14',ev(woman(282,150,1.25))),
+  cam2:()=>cctv('CAM-32  32F 東廊下','2026/02/11 22:15',`<rect width="360" height="300" fill="#2e342e"/><path d="M0 0 L140 110 L140 210 L0 300Z" fill="#3c423c"/><path d="M360 0 L220 110 L220 210 L360 300Z" fill="#363c36"/><path d="M0 300 L140 210 L220 210 L360 300Z" fill="#454b45"/><rect x="140" y="110" width="80" height="100" fill="#262a26"/><path d="M60 52 L110 88 L110 230 L60 260Z" fill="#2a2e2a"/>${mono(70,80,'3205',10)}${woman(96,150,.9)}`),
+  cam3:()=>cctv('CAM-07  EV-B','2026/03/24 22:14',ev(woman(282,150,1.25))),
+  cam4:()=>cctv('CAM-07  EV-B','2026/03/25 09:02',ev(worker(130,150,1.2)+worker(185,150,1.2)+worker(235,150,1.15)+woman(282,150,1.25))),
+  tl:()=>phone(`<text x="180" y="56" text-anchor="middle" font-size="13" font-family="sans-serif" fill="#222">注文履歴</text>${[['3/28 03:12','からあげ弁当','2人前'],['3/27 03:12','のり弁当','2人前'],['3/26 03:12','親子丼','2人前']].map((r,i)=>`<rect x="84" y="${74+i*66}" width="192" height="56" rx="6" fill="#fff" stroke="#ddd"/><text x="94" y="${94+i*66}" font-size="11" font-family="sans-serif" fill="#999">${r[0]}</text><text x="94" y="${114+i*66}" font-size="13" font-family="sans-serif" fill="#222">${r[1]}</text><text x="266" y="${114+i*66}" font-size="13" text-anchor="end" font-family="sans-serif" fill="#c33">${r[2]}</text>`).join('')}`),
+  sns1:()=>post('miku_futari',`<rect x="80" y="62" width="200" height="150" fill="#f0d8c0"/><ellipse cx="140" cy="160" rx="34" ry="18" fill="#fff"/><ellipse cx="220" cy="160" rx="34" ry="18" fill="#fff"/><circle cx="140" cy="156" r="12" fill="#f4c040"/><circle cx="220" cy="156" r="12" fill="#f4c040"/>`,'今日もふたりで朝ごはん','2日前','312'),
+  sns2:()=>post('miku_futari',`<rect x="80" y="62" width="200" height="150" fill="#c8b8bc"/><rect x="80" y="170" width="200" height="42" fill="#a89488"/>${worker(130,128,.6)}${worker(180,132,.6)}${worker(230,126,.6)}<rect x="196" y="170" width="40" height="26" fill="#c8a878"/>`,'おきゃくさん、きた','たった今','0'),
+  sns3:()=>post('miku_futari',`<rect x="80" y="62" width="200" height="150" fill="#3a3a40"/><rect x="140" y="80" width="80" height="132" fill="#6a6e74"/><circle cx="208" cy="150" r="3" fill="#ccc"/><rect x="160" y="96" width="40" height="16" fill="#ddd"/><text x="180" y="108" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#222">202</text>`,'つぎのおうち','たった今','0'),
+  cam5:()=>cctv('CAM-02  個室通路','2026/03/04 23:51',`<rect width="360" height="300" fill="#262a26"/>${[0,1,2,3].map(i=>`<rect x="${20+i*84}" y="70" width="70" height="170" fill="#343a34"/><text x="${40+i*84}" y="64" font-family="monospace" font-size="11" fill="#cfe">${'B-1'+(i+0)}</text>`).join('').replace('B-10','B-10').replace(/B-1(\d)/g,(m,d)=>'B-'+(10+ +d))}${worker(222,140,1)}`),
+  gate:()=>phone(`<text x="180" y="56" text-anchor="middle" font-size="12" font-family="sans-serif" fill="#222">入退館記録　村瀬 誠一</text>${[['3/01','08:00','23:41'],['3/02','08:00','23:52'],['3/03','08:00','00:12'],['3/10','08:00','03:12'],['3/16','08:00','03:12'],['3/17','08:00','───']].map((r,i)=>`<text x="90" y="${86+i*30}" font-size="12" font-family="monospace" fill="#444">${r[0]}</text><text x="150" y="${86+i*30}" font-size="12" font-family="monospace" fill="#222">IN ${r[1]}</text><text x="226" y="${86+i*30}" font-size="12" font-family="monospace" fill="${r[2]==='03:12'?'#c33':'#222'}">OUT ${r[2]}</text>`).join('')}<text x="180" y="270" text-anchor="middle" font-size="10" font-family="sans-serif" fill="#c33">※3/02以降　死亡推定日以後の記録</text>`),
+  chat:()=>phone(`<rect x="70" y="20" width="220" height="30" fill="#2f6f4f"/><text x="180" y="40" text-anchor="middle" font-size="11" font-family="sans-serif" fill="#fff">ネスト湾岸 住人グループ（12）</text>${[['ゴミの日、明日です','2/20',0],['七号　今週の掃除、やっておきます','2/22',1],['七号　しばらく部屋で過ごします。ひとりじゃないので大丈夫です','3/01',1],['七号　げんきです','3/12 03:12',1],['七号　げんきです','3/13 03:12',1],['七号　げんきです','3/14 03:12',1]].map((m,i)=>`<rect x="${m[2]?92:84}" y="${60+i*40}" width="${Math.min(180,m[0].length*10+16)}" height="26" rx="10" fill="${m[2]?'#e8f4ea':'#fff'}" stroke="#ddd"/><text x="${m[2]?100:92}" y="${77+i*40}" font-size="${m[0].length>14?8.5:10}" font-family="sans-serif" fill="#222">${m[0]}</text><text x="276" y="${94+i*40}" text-anchor="end" font-size="8" font-family="sans-serif" fill="#aaa">${m[1]}</text>`).join('')}`),
+  mimamori1:()=>SCAN+`<rect width="360" height="300" fill="#000"/><ellipse cx="180" cy="150" rx="170" ry="150" fill="#3c3830"/><ellipse cx="180" cy="200" rx="110" ry="40" fill="#4a3220"/><circle cx="112" cy="140" r="16" fill="#2a2620"/><path d="M88 210 Q112 150 136 210Z" fill="#2a2620"/><rect x="236" y="186" width="10" height="12" fill="#d8d0c0"/><rect x="150" y="190" width="10" height="12" fill="#d8d0c0"/><rect x="232" y="210" width="50" height="16" rx="4" fill="#6a4a4a"/><rect width="360" height="300" fill="url(#scan)" pointer-events="none"/>${mono(14,24,'LIVE ● リビング',12)}${mono(346,24,'03/02 19:40',12,'end')}`,
+  mimamori2:()=>SCAN+`<rect width="360" height="300" fill="#000"/><ellipse cx="180" cy="150" rx="170" ry="150" fill="#22201c"/><ellipse cx="180" cy="200" rx="110" ry="40" fill="#2e2218"/><ellipse cx="112" cy="132" rx="15" ry="18" fill="#e8e4da"/><path d="M88 210 Q112 150 136 210Z" fill="#1a1814"/><rect x="236" y="186" width="10" height="12" fill="#8a8478"/><rect x="232" y="210" width="50" height="16" rx="4" fill="#3a2a2a"/><rect width="360" height="300" fill="url(#scan)" pointer-events="none"/>${mono(14,24,'REC ● リビング',12)}${mono(346,24,'03/08 03:12',12,'end')}`,
+  dark:()=>'<rect width="360" height="300" fill="#000"/>'
+};
+
+/* ================= 物語 ================= */
+const CH=[
+{title:'第一件　四十一日目の宅配ボックス',room:'tower',steps:[
+ {L:['!bg:home','!where:湾岸区','上京して、三年がたった。','築三十年のワンルーム。\n窓の外は、隣のビルの壁。','この部屋に住んで二年になるけれど、\n隣に誰が住んでいるのか、知らない。','両隣とも、一度も顔を見たことがない。\nこの街では、それが普通だった。','先月、仕事を辞めた。','朝から終電まで働いて、ある朝、駅のホームで、足が動かなくなった。','それきり、会社には行っていない。','去年の秋に、父が死んだ。','繁忙期だった。\n葬式には、帰らなかった。','それから、母からの電話に、うまく出られなくなった。','……誰とも話さない日が、もう、何日続いているだろう。','!bg:office','!where:あかり整理サービス','求人サイトの、いちばん下。\n「遺品整理スタッフ　未経験歓迎・日払い可」','面接は、五分で終わった。','鴨井|……ひとり暮らしか','はい、と答えると、社長の鴨井さんは、しばらく私の顔を見ていた。','鴨井|そうか。……明日から来てくれ','久住|先輩の久住です。最初はびっくりするかもだけど、大丈夫','久住|この仕事、怖いのは、においとか虫とかじゃないから','久住|ひとつだけ、覚えといて','久住|現場で「二人分の物」を見つけたら、すぐ私に言って','……二人分？','久住|そのうち、分かるよ','最初の一週間は、生前整理の手伝いだった。','亡くなった人ではなく、これから老人ホームに入る人の、引っ越しの片付け。','八十五歳の、ハルさんというおばあさん。','ハル|あら、若い子が来た。ほら、お菓子あるから、先に食べなさい','ハルさんの部屋には、物が多かった。','孫の描いた絵。町内会の写真。近所の人からもらった、旅行のおみやげ。','ハル|これは、二軒となりの吉田さんの。これは、向かいの奥さんの','ひとつひとつに、誰かの名前がついていた。','久住|ね。ハルさんの部屋、全部、一人分でしょ','……はい。','久住|こういう部屋はね、大丈夫なの','久住|物が多くても、少なくても。誰かの名前がついてる部屋は','最終日、ハルさんは、玄関で私の手をにぎった。','ハル|あんた、ちゃんと、ごはん食べてる？','ハル|顔、まっしろよ。……誰か、作ってくれる人、いる？','うまく、答えられなかった。','ハル|いないなら、自分で作りなさい。それで、誰かに食べさせなさい','ハル|そうするとね、ひとりにならないから','!bg:home','!where:自宅','帰り道、スーパーで、ひさしぶりに野菜を買った。','でも、部屋に帰ると、作る気がしなくなって、','結局、コンビニの弁当を食べた。','冷蔵庫の中で、買った野菜が、しずかにしおれていった。','!bg:office','!where:あかり整理サービス','二週目。','鴨井|湊くん。明日から、特殊清掃の現場に入ってもらう','鴨井|ひとりで亡くなった人の部屋だ。……きつかったら、言え','久住|大丈夫。私が、ずっと隣にいるから']},
+ {F:{name:'高峰 修一 様（52）',addr:'湾岸区 ベイタワー 三二〇五号室',found:'死後 約41日',client:'弟　高峰 浩二 様',note:'「兄とは二十年会っていません。全部処分で」'}},
+ {L:['!ding','!where:ベイタワー','四十階建てのタワーマンション。','エントランスで、コンシェルジュの女性が頭を下げた。','「三二〇五号室の高峰様。……宅配ボックスが、いっぱいになりまして」','!scr:box','ミネラルウォーターの定期便。\n毎週、届いていた。','家賃も、管理費も、口座から自動で引き落とされていた。','電気も、水道も、止まらなかった。','だから、四十一日間、誰も気づかなかった。','宅配ボックスが、あふれるまで。','コンシェルジュの女性は、名札を胸につけていた。\n「森」。','森|高峰様は、毎朝、必ず「おはよう」っておっしゃる方でした','森|このマンションで、私に挨拶してくださるのは、高峰様だけで','森|ほかの方は、みなさん、イヤホンをしてらっしゃるので','森|……私、高峰様のお顔は、毎日、見ていたんです','森|なのに、お部屋で亡くなっていたなんて','……伝票を見ると、ミネラルウォーターは、毎週二箱ずつ届いていた。','!room','三十二階。窓の外に、街が広がっている。','何万という窓。何万という暮らし。','その全部が、ここから見える。','高峰さんは、建築士だった。','机の上に、この街のタワーマンションの図面が何枚も。\n……このベイタワーも、高峰さんの設計だった。','図面の余白に、鉛筆で走り書き。','「窓の灯りの数だけ、誰かが暮らしている。\n　それが好きで、この仕事を選んだ」','その下に、ずっと新しい字で。','「この部屋に十年住んで、\n　隣の人の名前を、一度も知らなかった」','部屋は、きれいに片付いていた。','……キッチンに、ワイングラスが二つ。','洗面所に、歯ブラシが二本。','!sting','久住さんに言うと、久住さんは何も言わずに、二本とも袋に入れた。','久住|……湊くん。この仕事、長く続けるとね','久住|ひとりで亡くなった人の部屋で、ときどき、こういうのを見るの','久住|ひとり暮らしなのに、二人分','管理会社の人が、ノートパソコンを持ってきた。','「念のため、防犯カメラを確認しました。……これを、見てもらえますか」','!scr:cam1','二月十一日、夜十時十四分。エレベーターの中。','髪の長い女が、隅に立っている。\n壁のほうを、向いたまま。','!scr:cam2','三十二階の廊下。','女は、三二〇五号室のドアの前に立つ。','鍵を出すそぶりもなく、ドアが開いた。','「この女性、去年の暮れから、毎晩同じ時間に来ているんです」','「出ていくところは、一度も映っていません」','!scr:cam3','三月二十四日。\n高峰さんが亡くなって、一か月以上たっている。','女は、まだ、来ていた。','!sting','「……それで、これが、今朝の映像です」','!scr:cam4','三月二十五日、朝九時二分。','エレベーターの中に、社長と、久住さんと、私。','その後ろの隅に。','壁のほうを向いた、髪の長い女。','!heart','久住|……湊くん。振り向かないで','久住|仕事、続けよう','それから、誰も、女の話はしなかった。','黙って、手を動かした。','!room','寝室のクローゼットの奥から、靴の箱が出てきた。','中に、年賀状の束。','全部、出されていなかった。','宛先は、どれも同じ。\n「高峰 浩二 様」','一枚目は、二十年前。','「浩二へ。母さんの葬式のときは、すまなかった。」','二枚目。','「浩二へ。子どもが生まれたと聞いた。おめでとう。」','十枚目。','「浩二へ。自分の設計したマンションに住むことにした。いつか、見に来てくれ。」','最後の一枚は、去年の暮れ。','「浩二へ。最近、話し相手ができた。もう、大丈夫だ。」','!sting','その一枚だけ、宛名の字が、ちがっていた。','高峰さんの、角ばった字ではない。','細くて、やわらかい、女の字。','久住|……湊くん。それ、弟さんに渡そう','久住|最後の一枚は、抜いて']},
+ {L:['!room','夕方。部屋は、空っぽになった。','窓の外で、街の灯りが、ひとつずつ点きはじめた。','!bg:office','!where:ベイタワー エントランス','帰りぎわ、コンシェルジュの女性が、深く頭を下げた。','「高峰様が亡くなっていたなんて。……毎日、ご挨拶していたのに」','「毎晩、奥様とご一緒にお帰りでしたから」','……高峰さんは、独身だった。','!sting','弟の浩二さんは、電話で、一言だけ言った。','浩二|タワマンなんか建てて、自分も住んで。……隣の人の顔も、知らなかったんでしょう、兄貴は','浩二|俺も、兄貴の顔、二十年見てないですけどね','年賀状の束のことを話すと、浩二さんは、しばらく黙った。','浩二|……送ってください。全部','浩二|母の葬式で、俺、兄貴を殴ったんです。仕事で遅れてきたから','浩二|それっきりで','浩二|……兄貴の建てたマンション、外からは、何回も見てたんですよ','浩二|車で、前を通るたびに','浩二|あの窓のどれかに兄貴がいるんだなって。それだけで','トラックの中で、久住さんが、窓の外を見ながら言った。','久住|あれはね。ひとりぼっちの人のところに、来るんだよ','久住|ひとりで死んでいく人の、最後のところに']},
+ {L:['!bg:home','!where:自宅','エレベーターのない、三階建て。','自分の部屋に帰って、鍵をかけた。','!tv','壁の向こうから、テレビの音がする。\n右隣の人も、帰ってきたらしい。','……顔も知らない、隣の人。','高峰さんの図面の言葉を、思い出す。\n「窓の灯りの数だけ、誰かが暮らしている」','!vib','スマホが震えた。母からのメッセージ。','「元気？　お父さんの一周忌、来月です。\n　無理しなくていいからね」']},
+ {A:{q:'母からのメッセージ。',o:[
+   {t:'「元気だよ」と返す',cls:'g',fx:()=>{G.conn++;G.replied=true;},L:['「元気だよ」とだけ、返した。','すぐに既読がついた。\n「よかった」のスタンプ。','一周忌のことには、何も書けなかった。']},
+   {t:'既読のまま、閉じる',cls:'t',L:['なんて返せばいいか、分からなかった。','スマホを伏せた。','父の葬式の日も、こうして、スマホを伏せていた。']}]}},
+ {L:['夜中。','!tvstop','右隣のテレビの音が、ぷつりと止まった。','しん、とした。','……冷蔵庫の音だけが、やけに大きい。','!voice','かわりに、左の壁から、声がした。','？？？|……おかえり','!sting','左隣は、空き部屋のはずだった。']},
+ {L:['!bg:office','!where:コンビニ','眠れなくて、明け方、コンビニに行った。','レジの店員は、いつもの、留学生の男の子だった。','名札に「グエン」。','この三か月、私が毎日話している、ただひとりの人。','「いらっしゃいませ」と「温めますか」と「ありがとうございました」。','それだけの会話。','グエン|……あの','お弁当を温めながら、彼が、めずらしく話しかけてきた。','グエン|いつも、のり弁ですね','……そうですね。','グエン|ぼくも、のり弁、すきです。国の、おかあさんに、写真おくりました','グエン|おかあさん、「黒い、なにこれ」って','少しだけ、笑った。','グエン|……きょう、顔、つかれてます。だいじょうぶですか','大丈夫です、と答えた。','この街で、私の顔を見て、何かを言ってくれた人は、','この三か月で、彼が、はじめてだった。','!ding','自動ドアの音。','店を出るとき、ガラスに映った自分の後ろに、','髪の長い女が、ついてきているのが見えた。','!sting','振り返ると、朝の通りに、新聞配達のバイクが走っていくだけだった。','!bg:office','!where:コーポ柳　集合ポスト','アパートに戻ると、一階の集合ポストの前に、小柄なおばあさんがいた。','郵便物を、ゆっくりと仕分けている。','目が合いそうになって、','私は、とっさに、スマホを見るふりをした。','おばあさんは、少しだけ、こっちを見て、','何か言いかけて、','やめた。','階段を上がる背中に、小さな声が聞こえた。','「……おはようございます」','振り返ったときには、','おばあさんは、もう、二〇三号室のドアの向こうに消えていた。','……右隣の人だったのかもしれない。','三年目で、はじめて、聞いた声だった。']}
+]},
+{title:'第二件　壁の向こうの二人',room:'thin',steps:[
+ {L:['!bg:office','!where:あかり整理サービス','翌朝。','左の壁のことは、誰にも言えなかった。','久住|おはよ。……顔色悪いね。寝られた？','大丈夫です、と答えた。','鴨井|今日は、古いアパートだ。大家から直接の依頼','鴨井|家賃が、二か月止まったらしい']},
+ {F:{name:'野村 由香里 様（34）',addr:'湾岸区 コーポ汐見 一〇三号室',found:'死後 約23日',client:'大家　島田 様',note:'「家賃が止まったので見に行ったら……」'}},
+ {L:['!room','!where:コーポ汐見','六畳のワンルーム。','!clocktick','壁が、驚くほど薄い。\n隣の部屋の、時計の音まで聞こえる。','玄関に、介護施設の名札がかかっていた。\n「野村」。','久住|介護士さんだったんだ','カレンダーには、夜勤の印が、びっしり。','ひとの体を拭いて、ひとの話を聞いて、ひとの最期を看取る仕事。','……誰かのそばに、ずっといた人。','右の壁にだけ、画びょうの穴が、びっしりと空いていた。','何かを、たくさん貼っていた跡。','押し入れから、その紙の束が出てきた。','全部、日付の入ったメモ用紙。','「十月三日　夜勤明け。壁の向こうから、おかえり、と聞こえた」','「十月九日　となりのひとと、はなした。かおは、みたことない」','「十月二十日　やさしいこえ。きょう、つらかったね、と言ってくれた」','「十一月二日　だれかに、つらかったね、と言われたのは、はじめて」','「十二月十日　かべごしに、おやすみをいう」','メモの束の下から、一枚の写真が出てきた。','介護施設の、夏祭り。','浴衣を着たおばあさんたちに囲まれて、由香里さんが、うちわを持って笑っている。','裏に、マジックで。','「みんな、ありがとう。わたしの家族」','……家族。','由香里さんにとって、家族は、仕事の中にしかいなかったのかもしれない。','そして、仕事が終わって、この部屋に帰ってくると、','壁の向こうの声が、待っていた。','!sting','久住|……壁ごしに、隣の人と話してたんだ','!knock','そのとき、玄関のドアが、ノックされた。','隣の一〇二号室の、大学生だった。','「あの……隣の人、亡くなったって、本当ですか」','「毎晩、楽しそうに誰かと話してたんですよ。女の人、二人の声で」','「正直、うるさいなって思ってて。イヤホンして、音楽かけてました」','……壁ごしに、話していたのは、あなたですか？','「え？　いや、俺、話しかけたことなんて一度もないですよ」','「顔も、見たことないし」','!sting','大学生は、しばらく黙ってから、ぽつりと言った。','「……一回だけ、隣から、泣き声が聞こえたことがあって」','「夏ごろかな。夜中に、ずっと」','「俺、音楽の音、大きくしちゃって」','「……あのとき、壁、叩けばよかったのかな」','「それと。……その話し声、昨日の夜も、聞こえてたんですけど」','!heart','大学生が帰ったあと、メモ用紙の最後の一枚を見つけた。','「一月十五日　となりのひとが　こっちに　きてくれた」','!vib','そのとき、由香里さんの仕事用の携帯が、鳴った。','久住さんが、出た。','スピーカーから、年配の女性の声。','「野村さん？　……え、ご遺族の方？」','介護施設の、同僚の人だった。','「野村さん、一月から、急に来なくなって。連絡もつかなくて」','「真面目な人でね。夜勤も、いちばん多く入ってくれて」','「利用者さんには、すごく好かれてたの。野村さんが来ると、みんな笑うのよ」','「でもね。休憩室では、いつもひとりだった」','「私たちも、忙しくて。……声、かけてあげればよかった」','「最後の日ね、野村さん、言ってたの」','「『うちに帰ったら、待っててくれる人がいるんです』って」','「恋人でもできたのかって、みんなで喜んでたのよ」','!sting','電話を切ったあと、久住さんは、しばらく携帯を見つめていた。','久住|……待ってる人、か','……右の壁の向こうは、一〇二号室。あの大学生の部屋だ。','左の壁の向こうは、一〇四号室。','大家さんの話では、三年前から、空き部屋だった。','あれは、最初は「隣の人」のふりをする。','壁ごしに、優しく話しかける。','そして、こっちに、入ってくる。','!voice','作業の最後。\n左の壁の向こうから、小さな声がした。','？？？|……ねえ','？？？|そっちに、あたらしいひと、いる？']},
+ {L:['!bg:office','!where:コーポ汐見の前','大家の島田さんは、電話で言った。','島田|家賃さえ払ってもらえれば、誰が住んでても、こっちは分からないからねえ','島田|……え、一〇四？　あそこは誰も入ってないよ。鍵も、うちにあるし','島田|ああ、でもね','島田|一〇四の前の住人も、ひとりで亡くなったんだよ。三年前','島田|それから、なんとなく、借り手がつかなくてね','島田|……おかしいね。最近、一〇四の電気メーター、ちょっとずつ回ってるんだよ','島田|誰も、住んでないのにさ','!sting','トラックに戻ると、社長が、ハンドルに手をかけたまま言った。','鴨井|湊くん。……家で、何かあったか','……いいえ。','鴨井|そうか']},
+ {L:['!bg:home','!where:自宅','夜。','!knock','左の壁から、トン、トン、と、二回。','……ノックの音。','!sting','ノックは、少し間をおいて、また二回。','返事を、待っているみたいに。','!vib','スマホが震えた。久住さんからだ。','「明日の帰り、ごはん行かない？　社長のおごり（笑）」','「今日の湊くん、なんか、ひとりにしとけない顔してた」']},
+ {A:{q:'久住さんからの誘い。',o:[
+   {t:'「行きます」と返す',cls:'g',fx:()=>{G.conn++;G.ate=true;},L:['「行きます」と返した。','送ってから、自分でも少しおどろいた。','壁のノックが、止まった。']},
+   {t:'「すみません、疲れてて」と断る',cls:'t',L:['「すみません、疲れてて」','送信したあと、壁の向こうで、誰かが小さく笑った。','？？？|……つかれたね','？？？|むりしなくて、いいよ']}]}},
+{L:['!bg:home','!where:自宅','眠れないまま、スマホの留守電を、ひらいた。','母から、七件。','ひとつも、聞いていなかった。','いちばん古いのを、再生した。','母|……湊？　お父さんの四十九日、終わりました','母|あんたが来られなかったこと、お父さん、怒ってないと思うよ','母|あの人も、若いころは、仕事で親の死に目に会えなかったから','二件目。','母|湊、元気？　……庭の柿が、今年もたくさんなったよ','母|お父さん、毎年、あんたに送れって言ってたでしょう。今年は、私が送るね','……柿は、届いていた。','段ボールのまま、玄関の隅に置いてある。','開けてもいない。','三件目を再生しようとしたとき、','!voice','左の壁から、声がした。','？？？|かきって、なあに','？？？|あまいの？','スマホを、止めた。']}
+]},
+{title:'第三件　更新され続けるアカウント',room:'girl',steps:[
+ {L:()=>[...(G.ate?['!bg:office','!where:駅前の定食屋','次の日の夜。久住さんと社長と、駅前の定食屋に行った。','久住|湊くん、笑うと顔変わるね','そう言われて、何年かぶりに笑ったことに気づいた。','ビールを半分ほど飲んだころ、久住さんが言った。','久住|私ね、お父さんを、こういうふうに見つけたの','久住|上京してから、ずっと連絡してなくて。電話が来ても、忙しいって切って','久住|実家に帰ったら、十日たってた','久住|台所に、湯のみが二つ。……お母さん、もう十五年前に死んでるのに','久住|だから、この仕事してるの。あれが来る前に、誰かが気づけるように','社長は、黙ってビールを飲んでいた。','鴨井|……久住。しゃべりすぎだ','久住|いいんです。湊くんには、言っときたかったから']:['!bg:home','!where:自宅','その夜も、左の壁は、ときどき鳴った。','トン、トン。','返事をしないでいると、そのうち、静かになった。']),'!bg:office','!where:あかり整理サービス','鴨井|……今日の依頼人は、お父さんだ','鴨井|娘さんのSNSを、毎日見てたそうだ']},
+ {F:{name:'白石 美玖 様（22）',addr:'湾岸区 ネオハイツ 五〇六号室',found:'死後 約18日',client:'父　白石 徹 様（長野県）',note:'「SNSを見ていたので、元気だとばかり思っていました」'}},
+ {L:['!room','!where:ネオハイツ','かわいい部屋だった。','ぬいぐるみ。写真立て。\n壁に、声優の養成所のパンフレット。','……そして、おそろいのマグカップが、二つ。','!sting','お父さんの白石さんが、長野から来ていた。','白石|声優になるって言って、高校出てすぐ、こっちに','白石|反対したんです。そしたら、それきり電話にも出なくなって','白石|でも、これがあったから','白石さんが、スマホを見せてくれた。','!scr:sns1','「今日もふたりで朝ごはん」','投稿は、二日前。','……美玖さんが亡くなったのは、十八日前だ。','白石|毎日、これを見てたんです。いいねも、毎日押して','白石|フォロワーが二千人もいて。……誰も、気づかなかった。私も','投稿のコメント欄を、見せてもらった。','「かわいい！」','「うらやましい〜」','「同居人さん、いい人そう」','「いつか会ってみたい」','知らない人たちの、明るい言葉。','誰ひとり、美玖さんの顔を、本当には見ていなかった。','いちばん新しいコメントだけ、ちがっていた。','「みく、げんき？　パパより」','白石さんのアカウントからだった。','それに、返信がついていた。','「げんきだよ。もう、こなくていいよ」','!sting','美玖さんのスマホは、ベッドの下から見つかった。','電池は、とっくに切れていた。','!heart','久住|……じゃあ、誰が投稿してるの','机の引き出しに、養成所の成績表。','「発声：A　演技：B　……出席日数不足のため、修了不可」','その下に、未送信のメッセージの下書きを書いたメモ。','「パパ、ほんとは、もうやめたい」','「かえりたい」','その字の上から、ちがう字で、何度も線が引かれていた。','机の上に、小さな録音機。','養成所の課題を、録音していたらしい。','久住さんが、再生ボタンを押した。','「……ナレーション課題、三番。白石美玖です」','明るい、よく通る声。','「──この街には、一千万人が暮らしています」','「そのひとりひとりに、帰る場所があります」','録音は、そこで、ザッと途切れた。','次の録音。','「……パパ。ひさしぶり。元気？」','「わたしね、ほんとは──」','!voice','そこに、別の声が、重なった。','「いわなくて、いいよ」','!sting','録音機を、止めた。','白石さんが、両手で顔をおおった。','白石|……聞かせてください','白石|あの子が、何を言おうとしてたのか','久住さんが、もう一度、再生した。','雑音の向こうで、美玖さんの声が、かすかに続いていた。','「……わたしね、ほんとは、かえりたいの」','「パパの、おみそしるが、のみたい」','白石さんは、録音機を胸に抱いたまま、しばらく動かなかった。','そして、横に。','「かえらなくていいよ　わたしがいるよ」','!sting','!pon','作業の途中。\n白石さんのスマホが、ポン、と鳴った。','新しい投稿の、通知。','!scr:sns2','「おきゃくさん、きた」','写っていたのは、この部屋だった。','段ボールに荷物を詰める、私たち三人。','ベッドの隅、私たちのすぐ後ろから撮った写真だった。','!sting','!room','振り返った。','ベッドの隅には、誰もいない。','……ぬいぐるみが一つ、こっちを向いて、置いてあるだけだった。','あれは、外とのつながりを、ひとつずつ切らせる。','「元気です」と言わせて、誰も心配しないようにする。','誰も来ないように。']},
+ {L:['!bg:office','!where:ネオハイツの前','白石|毎日、見てたんです。元気そうで','白石|……電話すれば、よかった。いいねなんか、押してないで','白石さんは、その場でアカウントを消そうとした。','画面には、「このアカウントは削除できません」とだけ出た。','!where:事務所　夜','その夜。社長に、事務所に呼ばれた。','棚から出てきたのは、三十年分の作業日報。','どの日報にも、備考欄に、同じ書き込みがあった。','「二人分あり」','!sting','鴨井|ひとりで死んだ人の部屋に、二人分の物がある','鴨井|そいつは、ひとりぼっちの人のところに来る。優しいんだ。そばにいて、話を聞いてくれる','鴨井|そのうち、誰とも話さなくなる。最後まで、隣にいる','鴨井|……この街は、ひとりで死んでも、誰も気づかない','鴨井|あいつにとって、こんなに住みやすい街はない','鴨井|湊くん。最近、家で、何か変わったことはないか']},
+ {A:{q:'……左の壁の、「おかえり」。\n言うべきだろうか。',o:[
+   {t:'「隣の空き部屋から、声がします」',cls:'g',fx:()=>{G.conn++;G.told=true;},L:['社長が、ゆっくりと目を閉じた。','鴨井|そうか。……まだ、間に合う','鴨井|いいか。そいつが用意したものには、手をつけるな','鴨井|それと、誰とでもいい。毎日、誰かと話せ','鴨井|あいつは、ひとりの人間のところにしか、いられないんだ']},
+   {t:'「……いいえ、何も」',cls:'t',L:['なぜか、言えなかった。','言ったら、あの声が、もう聞こえなくなる気がした。','……それが、少しだけ、さびしい気がした。','鴨井|……そうか']}]}},
+ {L:['!bg:home','!where:自宅','部屋に帰ると、ドアの前に、置き配の袋があった。','頼んだ覚えは、ない。','!micro','中には、お弁当が、二人分。','スマホの宅配アプリを開いた。','!scr:tl','注文したのは、私のアカウントだった。','毎晩、三時十二分に。','!sting','……そのとき、スマホに、もう一件の通知。','美玖さんのアカウントの、新しい投稿だった。','!scr:sns3','「つぎのおうち」','写っていたのは、私の部屋のドアだった。','!bg:home','袋の中から、まだ温かいお弁当の匂いがする。','？？？|おなか、すいたでしょう','？？？|いっしょに、たべよう','……父も、最後に、電話をくれていた。','去年の秋。夜の十一時すぎ。','会社のトイレで、着信を見た。\n「父」。','出なかった。','あとでかけ直そう、と思った。','次の日の朝、母から電話が来た。','父が、倒れた、と。','留守電には、父の声が、ひとつだけ残っていた。','「……ああ、湊か。いや、なんでもない」','「元気なら、いい。じゃあな」','それが、最後だった。','……お弁当の匂いが、する。','？？？|あなたのせいじゃ、ないよ','？？？|だれも、わるくないの','？？？|だから、もう、だれにも、かけなくていいよ']},
+ {A:{q:()=>G.told?'社長の声がよみがえる。\n「そいつが用意したものには、手をつけるな」':'まだ温かい、二人分のお弁当。',o:[
+   {t:'食べる',cls:'t',fx:()=>{G.ate2=true;},L:['ひと口、食べた。','あたたかい。','……誰かと向かい合って食べるごはんの味がした。','向かいには、誰もいないのに。','？？？|おいしいね']},
+   {t:'袋ごと、捨てる',cls:'g',fx:()=>{G.conn++;},L:['袋ごと、ゴミ置き場に出した。','部屋に戻ると、左の壁から、ため息のような音がした。','？？？|……そう']}]}}
+]},
+{title:'第四件　三十階の残業',room:'office30',steps:[
+ {L:['!bg:office','!where:あかり整理サービス','鴨井|今日は、会社だ','鴨井|オフィスビルの三十階。社員が、会社の中で亡くなってた','久住|会社で……？　誰も気づかなかったんですか','鴨井|その部署は、二年前から、全員リモートワークだそうだ','鴨井|出社してたのは、その人だけだった','……胸の奥が、ひやりとした。','会社で倒れた朝のことを、思い出していた。','駅のホーム。動かない足。','あのとき、もし、誰もいない会社の中だったら。']},
+ {F:{name:'村瀬 誠一 様（47）',addr:'湾岸区 ベイフロントビル 三十階 第二企画部',found:'死後 約16日',client:'株式会社ベイフロント 総務部',note:'「社員の私物の整理をお願いします。他言無用で」'}},
+ {L:['!room','!where:ベイフロントビル 三十階','ガラス張りの、広いフロア。','机が、六十台。','そのうち、五十九台には、何も置いていない。','窓ぎわの、いちばん奥の一台だけ。','書類と、ファイルと、マグカップ。','総務部の女性が、早口で説明した。','総務|村瀬さんは、リモートでもいいって言ったのに、毎日、出社されてたんです','総務|「家だと、仕事にならないから」って','総務|ビルの警備の人も、毎晩、遅くまでいらっしゃるなあ、くらいに思ってたみたいで','総務|オンライン会議には、いつも、ちゃんと出てたんです。カメラは、オフでしたけど','総務|チャットも、毎日、返事がありましたし','……亡くなってからも、ですか。','総務の女性は、答えずに、目をそらした。','!sting','警備室から、入館記録を出してもらった。','!scr:gate','社員証の記録。','村瀬さんのカードは、毎朝八時に入館して、毎晩、深夜に退館していた。','亡くなったと推定される日の、あとも。','十六日間、毎日。','!heart','防犯カメラの映像には、','ゲートを通る人影は、映っていなかった。','カードだけが、ゲートを、通っていた。','!room','村瀬さんの机。','引き出しの中に、胃薬と、目薬と、栄養ドリンクの空き瓶。','手帳には、びっしりと予定。','会議、会議、締め切り、会議。','その隙間に、小さな字。','「今日も、だれとも、声で話していない」','「会議はぜんぶ、テキストだけ」','「声の出しかたを、わすれそうだ」','ページをめくる。','「夜、フロアに、だれかいる」','「となりの席から、キーボードの音がする」','「ふりむくと、だれもいない。でも、うれしい」','「となりで、だれかが、いっしょに残業してくれる」','!typing','そのとき、隣の、空っぽの机から、','キーボードを叩く音がした。','!sting','パソコンは、置いていない。','久住さんが、私の腕をつかんだ。','久住|……聞こえた？','うなずいた。','カタカタ、カタカタ。','音は、村瀬さんの机の、すぐ隣の席から。','六十台のうち、村瀬さんの隣の一台だけ、','椅子が、少しだけ、引いてあった。','その椅子の座面が、','ゆっくりと、','へこんだ。','!heart','鴨井|……仕事を、続けるぞ','社長の声も、かすれていた。','村瀬さんのパソコンを、総務の人が起動した。','社内チャットの画面。','最後のメッセージは、今朝だった。','「村瀬　本日も出社しております。問題ありません」','送信時刻、八時ちょうど。','!pon','画面に、新しいメッセージが届いた。','「村瀬　おきゃくさまが　いらしてます」','!sting','総務の女性が、悲鳴をあげて、ノートパソコンを閉じた。']},
+ {L:['!bg:office','!where:ベイフロントビル 前','作業を終えて、ビルを出た。','夜の九時。','見上げると、三十階の、いちばん奥の窓にだけ、','灯りがついていた。','消してきたはずの、灯りが。','久住|……湊くん','久住|前の会社、どうして辞めたの？','少し迷ってから、話した。','朝から終電まで働いたこと。','駅のホームで、足が動かなくなったこと。','そのまま、誰にも何も言わずに、会社に行かなくなったこと。','久住|……そっか','久住|話してくれて、ありがと','久住|村瀬さんにも、誰か、聞いてあげればよかったね','久住|「最近、どう？」って。声で','鴨井|……この街は、便利になりすぎた','鴨井|誰とも話さなくても、仕事ができて、めしが食えて、生きていける','鴨井|死んでも、仕事が回る','トラックの窓から、もう一度、三十階を見上げた。','灯りは、まだ、ついていた。']},
+ {L:['!bg:home','!where:自宅','部屋に帰って、玄関の鍵をかけた。','冷蔵庫の音。','左の壁の、しずけさ。','スマホを開いて、前の会社の同期の名前を探した。','最後のやりとりは、半年前。','「最近どう？」と打ちかけて、','消した。','また打って、','また消した。','？？？|いいよ。むりしないで','？？？|わたしが、いるでしょう','スマホを、伏せた。']}
+]},
+{title:'第五件　十二人の家',room:'share',steps:[
+ {L:['!bg:office','!where:あかり整理サービス','土曜日の夕方。','仕事が終わると、社長に呼び止められた。','鴨井|湊くん。……うちで、めし食っていけ','鴨井|ひとりで食うのも、ふたりで食うのも、手間は同じだ','!bg:home','!where:社長の家','社長の家は、下町の古い一軒家だった。','玄関に、靴が一足だけ。','仏壇に、女の人の写真。','鴨井|女房だ。七年前に死んだ','社長は、手際よく、さばの味噌煮を作った。','味噌汁と、ごはんと、漬物。','茶碗が、二つ。','……二つ。','鴨井|お前の分だ。変な顔するな','鴨井|……この仕事を三十年やってると、分かるんだ','鴨井|いつ、自分の番が来てもおかしくない','鴨井|女房が死んだあと、俺のところにも、来たんだよ','鴨井|夜中に、台所で、お茶をいれる音がした','ぞっとした。','鴨井|だから、決めたんだ。毎朝、商店街の喫茶店でコーヒーを飲む','鴨井|毎晩、銭湯に行く。番台のばあさんと、天気の話をする','鴨井|そうやって、毎日、誰かに、自分の顔を見せる','鴨井|あいつは、ひとりの人間のところにしか、いられない','鴨井|ひとりにならなければ、来ない','鴨井|……簡単なことだ。でも、この街じゃ、それがいちばん難しい','さばの味噌煮は、少ししょっぱかった。','帰りぎわ、社長は、玄関で言った。','鴨井|久住のこと、頼むな','……久住さん、ですか？','鴨井|あいつも、ひとりなんだ。人には、世話ばっかり焼くくせに','鴨井|……あいつの部屋に、二人分の物が増えてたら、俺に言え'],},
+{L:['!bg:office','!where:湾岸区　日曜日','日曜日。','部屋にいたくなくて、朝から外に出た。','駅前のスクランブル交差点。','信号が変わるたびに、何百人もの人が、すれちがっていく。','誰も、誰の顔も見ていない。','みんな、スマホの画面だけを見ている。','……私も、そうだった。','!train','電車に乗った。満員だった。','知らない人の肩と、背中と、息。','これだけ近くにいるのに、誰とも話さない。','窓ガラスに、車内が映っている。','つり革につかまる人たちの中に、ひとりだけ、','壁のほうを向いて立っている、髪の長い女。','!sting','振り返った。','……スーツの背中と、リュックと、スマホの光。','女は、どこにもいなかった。','次の駅で、電車を降りた。','ホームのベンチに座って、しばらく動けなかった。','この街には、何百万人もいる。','それなのに、私に気づいているのは、あの女だけなのかもしれない。','!bg:home','!where:自宅','夕方、アパートに戻った。','階段を上がると、右隣の二〇三号室の前に、小さな鉢植えが置いてあった。','三年間、気づかなかった。','……水が、ちゃんとやってある。','右隣には、誰かが、ちゃんと暮らしている。','!bg:office','!where:あかり整理サービス','月曜日。','鴨井|今日は、シェアハウスだ','鴨井|住人は、十二人','久住|十二人もいて……','鴨井|九日間、誰も気づかなかった']},
+ {F:{name:'岡本 千尋 様（41）',addr:'湾岸区 シェアハウス・ネスト湾岸 七号室',found:'死後 約9日',client:'運営会社　ネスト不動産',note:'「他の入居者の方へのご配慮をお願いします」'}},
+ {L:['!room','!where:ネスト湾岸','三階建ての、古いビルを改装したシェアハウス。','一階に、共用のキッチンとリビング。','二階と三階に、小さな個室が十二。','リビングでは、若い住人たちが、それぞれイヤホンをしてパソコンを開いていた。','私たちが入っていっても、誰も顔を上げなかった。','共用の冷蔵庫。','棚ごとに、住人の名前のラベルが貼ってある。','「岡本」の棚には、作り置きのおかずが、ふたつずつ。','その隣の棚に、手書きのラベル。','「おかもと＋１」','!sting','久住|……これ、運営会社の人が貼ったんじゃないよね','リビングの壁に、ホワイトボード。','「鍋パーティーやります！　来られる人は○を」','日付は、半年前。','○は、ひとつだけ。\n「岡本」の欄。','……いや。いちばん下に、もうひとつ。','赤いペンで、○。','名前の欄には、「となり」。','!sting','住人の運営グループのチャットを、運営会社の人が見せてくれた。','!scr:chat','「七号　今週の共用部の掃除、やっておきます」','誰も、返事をしていない。','「七号　しばらく部屋で過ごします。ひとりじゃないので大丈夫です」','そして、亡くなった日のあとにも。','「七号　げんきです」','「七号　げんきです」','毎晩、三時十二分。','!heart','!room','七号室は、四畳半だった。','ベッドの横に、寝袋がひとつ、きちんと広げてあった。','枕もとに、マグカップが二つ。','岡本さんのスマホのメモに、日記が残っていた。','「入居して一年。リビングで、今日も、誰とも目が合わなかった」','「十二人もいるのに、ここが、いちばんさびしい」','「鍋パーティー、だれも来なかった。ひとりで、十二人分の鍋を食べた」','「夜、ドアをノックされた。あけたら、だれもいなかった」','「でも、声がした。『いっしょに、たべればよかったね』」','「その日から、毎晩、話す」','「この家で、わたしの名前を呼んでくれるのは、その人だけ」','!sting','!knock','作業の途中で、ドアがノックされた。','向かいの八号室の、大学院生の女性だった。','「……すみません。岡本さんのこと、聞いてもいいですか」','「私、壁ごしに、毎晩、岡本さんの声を聞いてたんです。誰かと話してるみたいで」','「一度だけ、岡本さんが、うちのドアをノックしたことがあって」','「お茶、飲みませんか、って」','「……私、寝たふりしたんです。めんどうで」','彼女は、うつむいたまま、続けた。','「それで。……昨日の夜」','「うちのドアを、また、ノックされたんです」','「七号室のほうから、足音がして」','「岡本さん、もういないのに」','!sting','「……あけなかったです」','「あけたら、どうなってたんですか」','久住さんが、彼女の手を、両手でにぎった。','久住|今夜、誰かと一緒にいて','久住|リビングで、みんなでごはん食べて。……お願い','彼女は、少しおどろいた顔をして、それから、小さくうなずいた。','あれは、ひとりが終わると、次のひとりのドアを叩く。','同じ家に十二人いても、ひとりぼっちの人は、ひとりぼっちだ。']},
+ {L:['!bg:office','!where:ネスト湾岸の前','運営会社の担当者は、困った顔で言った。','「うちは、トラブル防止のために、入居者同士の過度な交流は、控えていただくようお願いしてるんです」','「プライバシーを大事にする方が多いので」','久住さんは、何も言わずに、頭を下げた。','トラックに戻るとき、振り返った。','一階のリビングの窓に、灯りがついていた。','誰かが、大きな鍋を、テーブルに運んでいた。','久住|……よかった','三日後。','あの大学院生の女性から、事務所に、はがきが届いた。','「あの夜、リビングで、みんなで鍋をしました。','　十二人のうち、八人が来ました。','　はじめて、全員の名前を知りました。','　七号室には、新しい人が入ります。','　その人にも、ちゃんと声をかけます。」','はがきの隅に、小さく。','「あの夜から、ノックは、ありません」','久住さんが、はがきを、事務所の壁に貼った。','久住|……こういうのが、あるから、続けられるんだよね']},
+ {L:['!bg:home','!where:自宅','部屋に帰ると、右隣の二〇三号室のドアノブに、袋が掛かっていた。','……違う。袋が掛かっていたのは、私の部屋のドアノブだった。','中に、タッパー。煮物が入っている。','メモが一枚。','「二〇二さんへ　作りすぎたので、よかったら。\n　お口に合わなかったら、捨ててくださいね。　二〇三　佐伯」','……右隣の人の、名前。','三年目で、はじめて知った。','煮物は、少しだけ、甘い味がした。','あの女が置いた弁当とは、ちがう味だった。']},
+ {A:{q:'右隣の佐伯さんからの、おすそわけ。',o:[
+   {t:'お礼のメモを書いて、ドアに掛ける',cls:'g',fx:()=>{G.conn++;G.saeki=true;},L:['メモ用紙に、何度も書き直した。','「ごちそうさまでした。おいしかったです。　二〇二　湊」','たったそれだけを書くのに、二十分かかった。','タッパーを洗って、メモと一緒に、佐伯さんのドアノブに掛けた。']},
+   {t:'タッパーを洗って、そっとドアの前に置く',cls:'t',L:['何を書けばいいのか、分からなかった。','タッパーを洗って、佐伯さんのドアの前に、そっと置いた。','音を立てないように。']}]}},
+ {L:['夜中。','!knock','ドアが、ノックされた。','トン、トン。','……のぞき穴から、外を見た。','!sting','女が立っていた。','ドアのほうではなく、廊下の壁のほうを向いて。','長い髪が、背中にかかっている。','？？？|……あけて','？？？|いっしょに、たべよう','あけなかった。','女は、朝まで、そこに立っていた。','朝、のぞき穴を見ると、誰もいなかった。','ドアの前に、マグカップが二つ、並べて置いてあった。']}
+]},
+{title:'第六件　見守りカメラ',room:'washitsu',steps:[
+ {L:['!bg:office','!where:あかり整理サービス','鴨井|……今日の依頼人は、海外だ。シンガポールにいる息子さん','鴨井|お父さんの部屋に、見守りカメラをつけて、毎日見てたそうだ','久住|毎日見てたのに……？','鴨井|ああ。毎日、見てたのに、だ']},
+ {F:{name:'藤田 正男 様（79）',addr:'湾岸区 旧埠頭町 都営アパート 三号棟 四一二号室',found:'死後 約6日',client:'長男　藤田 亮 様（シンガポール在住）',note:'「カメラで、毎日、父を見ていました」'}},
+ {L:['!room','!where:旧埠頭町アパート','湾岸区でいちばん古い、都営アパート。','窓から、新しいタワーマンションが、いくつも見える。','部屋の天井の隅に、小さな白いカメラ。','久住さんが、タブレットで、息子の亮さんとビデオ通話をつないだ。','亮|……すみません。行けなくて','亮|仕事で、どうしても、帰れなくて','亮|母が死んでから、父はずっと、ひとりで','亮|だから、二年前に、カメラをつけたんです。毎晩、仕事が終わったら見てました','亮|父は、いつも、そのテーブルに座ってました','亮|それで……カメラの映像、見てもらえますか','!scr:mimamori1','三月二日。夜七時四十分。','ちゃぶ台に座る、藤田さん。','向かいの座布団の前にも、湯のみがひとつ。','亮|父は、母が死んでから、ずっと無口だったんです','亮|それが、半年くらい前から、よく笑うようになって','亮|誰かと話してるみたいで。電話か、テレビだと思ってました','亮|……安心してたんです。元気そうで','カメラには、音声も残っていた。','「そうか、そうか」','「あんたがいてくれて、助かるよ」','「亮には、言わんでいい。あいつは、忙しいから」','!sting','亮|……そのあとの映像も、見てください','亮|この六日間の分です','亮|僕は、毎晩、これを見てたんです','!scr:mimamori1','三月三日。藤田さんが、ちゃぶ台に座っている。','三月四日。座っている。','三月五日。座っている。','亮|……いつもと同じだと、思ったんです','亮|ちょっと、動かないなとは思ったけど。眠いのかなって','亮|でも、警察の人が言うには','亮|父は、三月二日の夜に、布団の中で、亡くなってたって','!heart','……じゃあ、このちゃぶ台に座っているのは。','!scr:mimamori2','三月八日、深夜三時十二分。','ちゃぶ台の人影が、ゆっくりと、こっちを向いた。','顔が、なかった。','白い、何もない顔が、カメラを見上げていた。','!sting','亮|その次の日に、映像がおかしいと思って、管理人さんに見に行ってもらって','亮|……毎日、見てたのに','亮|僕は、ずっと、何を見てたんでしょう','!room','タブレットの向こうで、亮さんが泣いていた。','久住|……見てるだけじゃ、だめなんだよね','久住さんが、小さな声で言った。','自分に、言い聞かせるみたいに。','作業の途中。','天井のカメラから、ザッ、と音がした。','見守りカメラには、話しかける機能もついている。','スピーカーから、雑音。','その奥から、女の声。','？？？|……つぎは、どこ？','!sting','社長が、脚立に上って、カメラの電源を引き抜いた。','鴨井|……ここは、もう終わりだ','あれは、見ている人の目も、ごまかす。','見守られているはずの人のそばに、いちばん長くいたのは、あれだった。']},
+ {L:['!bg:office','!where:都営アパートの前','作業が終わって、亮さんとの通話を切る前。','亮|……父の湯のみ、二つとも、送ってもらえますか','亮|今度、帰ったら、一緒に使います。……母の分と','亮|……あと、もうひとつ、お願いが','亮|カメラ、捨ててください','亮|画面ごしに見てるだけで、そばにいる気になってた','亮|今度は、ちゃんと、帰ります','亮さんは、画面の向こうで、深く頭を下げた。','通話を切ったあと、真っ暗になったタブレットの画面に、','私たち三人と、','その後ろに、もうひとり、','髪の長い女が、映っていた。','!sting','誰も、振り返らなかった。','振り返らないことが、いちばん大事なことだと、もう、みんな知っていた。','トラックの中で、久住さんが、ぽつりと言った。','久住|湊くんさ。最近、ちゃんと寝てる？','……はい。','久住|うそだね。目の下、真っ黒だよ','久住|……今夜、電話してもいい？　なんでもない話','久住|うちに帰ると、私も、ちょっと、ひとりだから']},
+ {A:{q:'久住さんの声が、いつもより小さかった。',o:[
+   {t:'「待ってます」と答える',cls:'g',fx:()=>{G.conn++;G.kuzumi=true;},L:['!bg:home','!where:自宅','夜。','!phone','約束どおり、久住さんから電話がかかってきた。','久住|もしもし。……起きてた？','くだらない話をした。','好きなコンビニの、からあげの話。','久住さんの実家の、犬の話。','気がつくと、一時間がたっていた。','久住|……ねえ、湊くん','久住|今、そっちに、誰かいる？','……え？','久住|うしろで、女の人が、笑った気がしたから','!sting','振り返った。誰もいない。','久住|……気のせいかな','久住|切らないでおくね。湊くんが寝るまで','その夜は、スマホを耳にあてたまま、眠った。','……眠る前、ひとつだけ、久住さんに話していた。','父の留守電のこと。','出なかった電話のこと。','久住|……それ、お母さんに、話したことある？','ないです。','久住|話してみなよ。お母さんも、たぶん、同じ電話、持ってるよ','久住|出られなかった電話','久住|みんな、ひとつずつ、持ってるんだよ','朝。目が覚めると、通話は切れていた。','通話時間は、五時間十二分。','最後の三十分、久住さんのほうは、ずっと無音だった。','……いや。耳をすますと、録音されたように、かすかに聞こえる。','!voice','久住さんの寝息と、','もうひとつ。','台所で、お茶をいれる音。','!sting','事務所に行くと、久住さんは、いつもどおり笑っていた。','久住|おはよ。ちゃんと寝た？','……久住さんは、ひとり暮らしでしたよね。','久住|そうだよ。なんで？','なんでも、ないです。','言えなかった。','でも、社長の言葉を、思い出した。','「あいつの部屋に、二人分の物が増えてたら、俺に言え」']},
+   {t:'「大丈夫です。休んでください」と断る',cls:'t',L:['!bg:home','!where:自宅','久住さんは、少しだけ黙って、「そっか」と言った。','夜。','部屋は、しんとしていた。','!kettle','台所で、お湯がわく音がした。','？？？|おちゃ、いれたよ','返事は、しなかった。','でも、耳を、ふさぎもしなかった。']}]}}
+]},
+{title:'幕間　久住さんの部屋',room:'girl',steps:[
+ {L:()=>['!bg:office','!where:あかり整理サービス','その朝、久住さんは、事務所に来なかった。','九時を過ぎても。十時を過ぎても。','電話にも、出ない。','社長が、受話器を置いて、私を見た。','鴨井|……湊くん。行くぞ',...(G.kuzumi?['ゆうべの通話の、無音の三十分を、思い出していた。','お茶をいれる、あの音を。']:['久住さんの、あの日の小さな声を、思い出していた。','「うちに帰ると、私も、ちょっと、ひとりだから」']),'!bg:office','!where:湾岸区　ハイツ港南','久住さんのアパートは、私の部屋と、よく似ていた。','古い、二階建て。薄いドア。','!knock3','社長が、ドアを叩いた。','鴨井|久住！　いるのか','返事は、ない。','……でも、ドアの向こうから、声がする。','笑い声。','久住さんの、笑い声だった。','そして、もうひとつ。','やさしい、女の声。','!sting','鴨井|管理会社に、鍵を借りてる。……開けるぞ']},
+ {L:['!room','!where:久住さんの部屋','部屋は、きれいに片付いていた。','ちゃぶ台に、湯のみが二つ。','湯気が、立っている。','久住さんは、ちゃぶ台の前に座って、向かいの、誰もいない座布団に向かって、話していた。','久住|……それでね、お父さんが、そのとき、言ったの','久住|「ナナは、いつも、人の世話ばっかりだな」って','久住|あはは。そうなの。ほんとに、そうなの','久住さんの目は、開いていた。','でも、私たちのほうを、見なかった。','鴨井|久住','社長が、肩をつかんでも、久住さんは、向かいの座布団に、笑いかけ続けた。','久住|ね、もう一杯、のむ？','向かいの座布団が、','ほんの少しだけ、','へこんだ。','!sting','？？？|このひとは、わたしが、もらうね','？？？|このひとは、ずっと、ひとりだったから','？？？|みんなの世話ばっかりして','？？？|だれも、このひとの世話は、しなかった','声が、部屋じゅうから聞こえた。','社長が、ちゃぶ台の湯のみを、二つとも、流しに叩きつけた。','!crash','鴨井|久住！　聞こえるか！　俺だ！','久住さんの肩が、ぴくりと動いた。','でも、目は、まだ、向かいを見ている。']},
+ {A:{q:'久住さんは、まだ、向こうを見ている。\n……どうする。',o:[
+   {t:'久住さんの名前を呼びながら、手をにぎる',cls:'g',fx:()=>{G.conn++;G.saved=true;},L:['久住さんの手を、両手でにぎった。','冷たかった。','……久住さん。','久住さん。ナナさん。','いつか、ナナさんが、あのシェアハウスの女の子にしたみたいに。','手を、にぎり続けた。','久住|……みなと、くん？','久住さんの目が、ゆっくりと、こっちを向いた。','久住|あれ。……なんで、いるの','その瞬間、向かいの座布団から、へこみが消えた。','？？？|……そう','？？？|このひとにも、いたんだね','部屋の空気が、ふっと軽くなった。','久住さんは、しばらく、ぼんやりと私の顔を見ていた。','それから、急に、子どもみたいに泣き出した。','久住|……お父さんの声が、したの','久住|ずっと、聞きたかった声','久住|ごめんね。ごめんね、湊くん','謝ることなんて、何もないです。','そう言うのが、やっとだった。']},
+   {t:'社長にまかせて、玄関で立ちすくむ',cls:'t',L:['足が、動かなかった。','社長が、何度も、何度も、久住さんの名前を呼んだ。','鴨井|久住。ナナ。……ナナ！','どれくらいたっただろう。','久住|……しゃちょう？','久住さんの目が、ようやく、社長を見た。','向かいの座布団から、へこみが消えた。','？？？|……ざんねん','声は、なぜか、私の耳もとで聞こえた。','？？？|でも、いいの','？？？|あなたのほうが、ずっと、ひとりだから','!sting']}]}},
+ {L:()=>['!bg:office','!where:ハイツ港南の前','久住さんは、しばらく、社長の家に泊まることになった。','鴨井|ひとりにしとけるか、ばかやろう','社長は、怒ったように言った。','その声が、少しだけ、ふるえていた。','久住|……湊くん','トラックに乗る前に、久住さんが、私の袖をつかんだ。','久住|私、えらそうなこと言ってたのにね。誰かが気づけるように、とか','久住|自分が、いちばん、ひとりだった','久住|……湊くんも、だよ','久住|約束して。二人分の物が増えたら、すぐ言って','久住|私も、言うから',...(G.saved?['はい、と答えた。','久住さんは、まだ赤い目で、少しだけ笑った。']:['はい、と答えた。','でも、本当のことは、まだ、言えなかった。','玄関の、女物の靴のことは。'])]}
+]},
+{title:'第七件　隣のブース',room:'booth',steps:[
+ {L:['!bg:office','!where:あかり整理サービス','鴨井|今日は、ネットカフェだ','鴨井|個室のブースで、男性が亡くなった。名前も、分からないそうだ','久住|……家が、ない人？','鴨井|家がない人は、この街には、案外たくさんいる。見えないだけだ']},
+ {F:{name:'氏名不詳（推定40代 男性）',addr:'湾岸区 ナイトベース 個室 B-12',found:'死後 約2日',client:'店長　大川 様',note:'「ご遺族が見つからなくて。荷物だけでも」'}},
+ {L:['!room','!where:ナイトベース','畳一枚ほどの、個室ブース。','ここで、何か月も暮らしていたらしい。','荷物は、紙袋がひとつだけ。','着替え。歯ブラシ。書きかけの履歴書。','職歴の欄に、工場の名前が並んでいる。\nどれも、一年ももたずに終わっていた。','……机の上に、缶コーヒーが二本。\n両方とも、ふたが開いていた。','!sting','店長の大川さんが、防犯カメラの映像を見せてくれた。','!scr:cam5','三週間前。B-12に入っていく、男性の背中。','大川|この三週間、B-12に入ったのは、この人だけです','大川|うちのブースは、全部一人用ですから','!typing','隣のB-11を使っている会社員の人が、話を聞かせてくれた。','「隣、ずっと、女の人と小声で話してましたよ」','「ここ、一人用なのにって思ってたんですけど。……まあ、関係ないし」','「……最後の夜、女の人の声だけ、聞こえたんです」','「『もう、そとに、でなくていいよ』って」','!heart','!room','紙袋の底から、一枚のはがきが出てきた。','宛先は、地方の町の住所。','差出人の欄に、名前。\n「松井 健一」','「母さんへ　東京で、元気にやってます。\n　正月には、帰れたら、帰ります」','切手も貼ってある。\nでも、出されていなかった。','消印のかわりに、はがきの隅に、ちがう字で。','「かえらなくていいよ」','ブースの壁に、ボールペンで小さな落書き。','「ここなら　だれにも　みつからない」','その下に、また、ちがう字で。','「わたしが　みつけたよ」','紙袋の中に、もうひとつ。','古い写真が、一枚。','海の見える、小さな港町。','漁船の前で、若い男と、母親らしい女の人が、並んで笑っている。','裏に、ボールペンで。\n「健一　十八歳　上京の前の日」','久住|……二十年以上、前だね','久住|帰ろうと思えば、帰れたのかな','大川|帰れない人もいるんですよ','大川|東京で、うまくいかなかったって、言えない人','大川|ここには、そういう人が、たくさん来ます','大川|いつか、帰れる顔になったら帰るって。……みんな、言うんです','写真の母親は、日に焼けた顔で、まっすぐこっちを見て笑っていた。','夕方、警察の人が来た。','「身元が分かりました。ご家族に、連絡がつきました」','「お母さんが、明日、こっちに来るそうです」','「港町から、始発で」','……間に合わなかった、と思った。','でも、久住さんは、首を横にふった。','久住|ううん。間に合ったよ','久住|お母さんにとっては、ちゃんと、帰ってきたんだよ','久住|健一さんが、どんな顔でも','次の日。','港町から、松井さんのお母さんが来た。','小さくて、日に焼けた、写真のままの人だった。','紙袋をひとつ、受け取ると、お母さんは、中の着替えを一枚ずつ、ていねいにたたみ直した。','母|あの子、昔から、たたむのが下手でね','母|……東京で、元気にやってるって、ずっと思ってた','母|電話もないし、手紙もないし','母|便りがないのは、元気な証拠だって、近所の人も言うから','母|でも、ほんとは、ずっと、こっちから、行けばよかった','母|東京なんて、怖くてね。人が多くて','お母さんは、ブースの中を、じっと見た。','畳一枚の、狭い部屋。','母|……こんなに、人がたくさんいる街で','母|こんなに、小さいところに、ひとりで','久住さんが、そっと、お母さんの背中に手を当てた。','息子が、どんな顔で帰ってきても、笑いそうな顔だった。','あれは、最後に、こう言う。','「もう、そとに、でなくていいよ」']},
+ {L:['!bg:office','!where:ナイトベースの前','はがきは、久住さんがポストに入れた。','久住|届くといいね。……何年遅れでも','大川|この街には、こういう人、たくさんいますよ','大川|名前も、どこから来たのかも分からない人が','大川|誰にも気づかれないで、いなくなる','その夜。事務所で、社長が、いちばん古い日報を出してきた。','黄ばんだ紙。三十年前の日付。','鴨井|俺が、この仕事を始めて、最初の現場だ','鴨井|湾岸区が、まだ埋め立て地だったころ。最初に建った団地','鴨井|三浦雪江さん。三十八歳。……見つかったのは、三か月後だった','鴨井|隣の部屋にも、上の部屋にも、人は住んでたのにな','社長は、日報にはさんであった、一枚のメモを見せた。\n雪江さんの部屋から出てきたものだという。','「となりのひとの声が、ききたい」','「だれか、となりに、いてほしい」','「だれか、ドアを、たたいてくれないかな」','鴨井|……その次の現場からだ。二人分の物が、出てくるようになったのは','鴨井|あれは、悪いもんじゃないのかもしれん','鴨井|さびしかった人が、さびしい人のところに、行くだけなんだ','鴨井|……そして、連れていく','……社長は、どうして、この仕事を続けてるんですか。','社長は、しばらく、日報の黄ばんだ紙を見ていた。','鴨井|雪江さんの部屋に入ったとき、俺は、二十三だった','鴨井|はじめての現場で、吐いた。逃げ出したかった','鴨井|でもな。片付けてたら、台所に、手紙が一通あったんだ','鴨井|隣の部屋の人に宛てた手紙だ。出されてなかった','鴨井|「いつも、テレビの音が聞こえて、さびしくないです。ありがとう」','鴨井|……隣の人は、雪江さんの名前も知らなかった','鴨井|手紙を渡したら、その人、玄関で泣き崩れてな','鴨井|「ノックすれば、よかった」って','鴨井|それから、三十年だ','鴨井|片付けるたびに、思うんだよ','鴨井|この部屋の人にも、誰か、ドアを叩く人がいればよかったって','鴨井|……せめて、最後に来るのが、俺たちでいいように','社長は、日報を、そっと棚に戻した。']},
+ {L:()=>['!bg:home','!where:自宅','部屋のドアを開けた。','……玄関に、靴がもう一足あった。','女物の、小さな靴。','!sting','!kettle','台所から、お湯をわかす音がする。','振り向いては、いけない気がした。',...(G.ate2?['!chop','ちゃぶ台に、箸が二膳。','ひとつは、私の。\nもうひとつは──']:[]),'その夜。','!breath','布団の中で、背中に、誰かの体温を感じた。','耳もとで、やさしい声。','？？？|わたしもね、だれにも、きづいてもらえなかったの','？？？|三か月も','？？？|だから、わかるよ。あなたのきもち','？？？|この街で、あなたに気づいてるのは、わたしだけだよ','？？？|もう、だれにも、会わなくていいよ']},
+ {A:{q:'……スマホが、枕元で光っている。',o:[
+   {t:'母に電話をかける',cls:'g',fx:()=>{G.conn++;G.called=true;},L:['!phone','呼び出し音。','……背中の体温が、すっと離れた。','母|……湊？　どうしたの、こんな夜中に','ごめん、なんでもない。……声が、聞きたかっただけ。','母|……そう','母|お父さんもね、夜中に急に電話してくる人だったわ。なんでもない、って言いながら','母|なんでもないなら、いいの。おやすみ','電話を切ると、部屋は、しんとしていた。','でも、玄関の靴は、そのままだった。']},
+   {t:'目を閉じる',cls:'t',L:['目を閉じた。','背中の体温が、少しずつ、自分の体温と混ざっていく。','……あたたかい。','そう思ってしまった自分が、怖かった。']}]}}
+]},
+{title:'幕間　埋め立て地の団地',room:'washitsu',steps:[
+ {L:['!bg:office','!where:あかり整理サービス','日曜日。','社長が、トラックではなく、自分の古い車で、私と久住さんを迎えに来た。','鴨井|……行っておきたい場所がある','湾岸区の、いちばん海側。','三十年前、最初に建った団地の跡地。','今は、ガラス張りのショッピングモールが建っていた。','家族連れ。カップル。大きな紙袋。','フードコートには、ひとりで食べる人たちが、ずらりと並んでいた。','鴨井|雪江さんの部屋は、ちょうど、このあたりだった','社長が立ち止まったのは、フードコートの、いちばん端の席だった。','壁に向かって並んだ、ひとり用のカウンター席。','鴨井|……皮肉なもんだな','そのカウンターの、いちばん端の席に、','髪の長い女が、壁のほうを向いて、座っていた。','!sting','まばたきをすると、','そこには、ハンバーガーの包み紙が、ひとつ残っているだけだった。','!bg:office','!where:旧埋立地　都営住宅','モールの裏手に、古い都営住宅が、一棟だけ残っていた。','鴨井|雪江さんの隣に住んでた人が、まだ、ここにいる','鴨井|三十年、毎年、年賀状をくれるんだ']},
+ {L:['!room','!where:都営住宅　一〇五号室','小さな部屋に、小柄なおばあさんがいた。','八十九歳の、タキさん。','タキ|まあ、鴨井さん。……若い人を連れてきたの','タキ|お茶、いれるわね','湯のみが、四つ。','……ちゃんと、四つだった。','タキ|雪江さんのこと、でしょう','タキさんは、窓の外の、ショッピングモールを見た。','タキ|あの人ね、いつも、廊下ですれちがうと、会釈してくれたの','タキ|でも、私、名前も聞かなかった','タキ|若い人が、ひとりで暮らしてるのは、気楽でいいんだろうって、思ってた','タキ|……鴨井さんが、手紙を持ってきてくれたとき','タキ|「いつも、テレビの音が聞こえて、さびしくないです」って','タキ|私の部屋の、テレビの音よ','タキ|うるさいって、怒られると思ってたのに','タキさんは、しばらく、黙っていた。','タキ|それからね','タキ|毎晩、ドアを、ノックされるの','!knock','タキ|三十年、毎晩','タキ|トン、トン、って。二回','久住さんが、息をのんだ。','タキ|一度も、開けたことはないの','タキ|怖くてね。……開けたら、連れていかれる気がして','タキ|でも、最近、思うのよ','タキ|あれは、私を、迎えに来てるんじゃなくて','タキ|あのとき、私が叩かなかったドアを、','タキ|代わりに、叩いてるんじゃないかって','!heart','その夜、私たちは、タキさんの部屋で、夜まで待った。','夜の十時。','!knock','トン、トン。','タキさんが、小さく、肩をすくめた。','鴨井|……タキさん。今夜は、俺たちがいる','社長が、玄関に立った。','ドアを、開けた。','!door','……誰もいなかった。','廊下の蛍光灯が、ちかちかと、またたいているだけ。','でも、ドアの前に、','小さな、白い封筒が、一通、置いてあった。','宛名は、ない。','中に、便せんが一枚。','細くて、やわらかい字。','「タキさんへ　いつも、テレビの音を、ありがとう」','「やっと、ドアが、あいたね」','!sting','タキさんは、便せんを胸に抱いて、','声をあげて、泣いた。','タキ|ごめんね。ごめんね、雪江さん','タキ|あなたの名前、ずっと、呼べなかった']},
+ {L:['!bg:office','!where:帰りの車','帰りの車の中で、誰も、しばらく何も言わなかった。','久住|……あれって、もう、いなくなったのかな','鴨井|いや','鴨井|あれは、ひとりじゃない','鴨井|雪江さんだけじゃない。この街で、ひとりで死んだ、たくさんの人の、さびしさだ','鴨井|ドアがひとつ開いても、まだ、閉じたままのドアが、何万とある','窓の外に、湾岸区の夜景が広がっていた。','何万という窓。','その灯りの、どれかひとつの中で、','今夜も、誰かが、壁の向こうの声に、返事をしているのかもしれない。','!vib','スマホが、震えた。','通知は、一件。','美玖さんのアカウントの、新しい投稿だった。','「あしたは　あなたのばん」','写真は、私の部屋の、ベッドだった。','枕が、二つ、ならんでいた。','!sting']}
+]},
+{title:'最後の依頼　おかえり',room:'own',steps:[
+ {L:()=>['!bg:home','!where:自宅　前夜','その夜。','!tvstop','部屋の電気が、ふっと消えた。','停電、ではなかった。','窓の外の、隣のビルの灯りは、ついている。','この部屋だけ。','スマホの画面も、真っ暗のまま、つかない。','冷蔵庫の音が、止まった。','しん、とした。','……いや。','!chop','台所で、食器の鳴る音がする。','!steps2','足音。','畳を、すり足で歩く音。','部屋の中を、ゆっくりと、一周している。','!breath','私の真後ろで、止まった。','？？？|やっと、ふたりきりだね','声は、もう、壁の向こうからではなかった。','？？？|あなたが、うまれた日のことも、しってるよ','？？？|あなたが、はじめて、ひとりでこの街に来た日も','？？？|おとうさんの電話に、でなかった夜も','？？？|ぜんぶ、みてたよ','？？？|ずっと、となりで','暗闇の中で、誰かの手が、私の手に重なった。','冷たくない。','ひどく、やわらかい。','？？？|あした、みんなが来るでしょう','？？？|あの人たちは、わたしを、すてにくる','？？？|でも、だいじょうぶ','？？？|あなたが、すてないって言えば、わたしは、ずっと、ここにいられる','……朝まで、その手は、離れなかった。','……いつのまにか、眠っていたらしい。','夢を見た。','私の部屋。','布団の中に、私がいる。','動かない。','窓の外で、季節が変わっていく。','家賃は、口座から引き落とされていく。','スマホが、ときどき光る。母の名前。','やがて、光らなくなる。','宅配アプリには、毎晩、二人分の注文。','ドアの前に、置き配の袋がたまっていく。','右隣の佐伯さんが、袋の山を見て、','ドアの前で、しばらく立ち止まる。','手を、上げる。','……叩かずに、下ろす。','!heart','四十一日目。','ドアが開いて、作業着の人たちが入ってくる。','久住さんが、私の枕元で、手を合わせる。','その隣で、','顔のない女が、私の手をにぎったまま、','こっちを見て、笑っていた。','？？？|ね。さびしくなかったでしょう','!sting','目が覚めた。','汗で、シャツが、背中に張りついていた。',...(G.kuzumi?['明け方、スマホの画面が、ふいに点いた。','久住さんからのメッセージが、三十件。','「湊くん？」「起きてる？」「返事して」「今から行く」','その一行を見て、手の重さが、少しだけ、軽くなった気がした。']:['明け方、スマホの画面が、ふいに点いた。','通知は、一件もなかった。'])]},
+
+ {L:['!bg:office','!where:あかり整理サービス','朝。事務所に行くと、社長と久住さんが、一枚の紙を見つめていた。','鴨井|……今朝、ポストに入ってた']},
+ {F:{name:'湊 様（24）',addr:'湾岸区 西町 コーポ柳 二〇二号室',found:'──',client:'（記入なし）',note:'（女の字で）「ふたりぶん　あります」'}},
+ {L:()=>['久住|湊くん。今日は、家に帰っちゃだめ','鴨井|いや。……行くぞ。三人でだ','鴨井|そいつを、お前の部屋から、片付ける','!room','!where:コーポ柳 二〇二号室','自分の部屋のドアを、三人で開けた。','!chop','……知らない部屋みたいだった。','マグカップが二つ。歯ブラシが二本。','箸が二膳。枕が二つ。女物の靴。','どれも、私が買った覚えのない物だった。','!sting','冷蔵庫の扉に、メモが貼ってあった。','「きょうも　ふたりで　ごはん」','久住さんが、黙って、冷蔵庫を開けた。','中には、作り置きのおかずが、ずらりと並んでいた。','どれも、二人分ずつ。','……私は、料理なんて、していない。','鴨井|湊くん。この一か月、お前、何を食べてた','答えられなかった。','思い出そうとすると、','誰かと向かい合って、笑いながら、ごはんを食べている光景しか、浮かばなかった。','顔の、ない誰かと。','!heart','押し入れを開けると、','柿の段ボールが、開けられていた。','柿は、ひとつ残らず、きれいに皮をむかれて、','皿の上に、ふたつずつ、並べてあった。','!sting','久住|全部、袋に入れて。二人分のほう、全部','ひとつずつ、袋に詰めていく。','!steps2','そのたびに、部屋の空気が、重くなっていく。','足音がする。\n三人のほかに、もうひとり。','最後に残ったのは、ベッドの上の、もうひとつの枕。','手を伸ばしたとき。','？？？|すてるの？','!sting','声は、左の壁の向こうからした。','社長と久住さんには、聞こえていないようだった。','？？？|この街で、あなたに気づいてたのは、わたしだけだよ','？？？|となりのひとも、おかあさんも、だれも','？？？|わたしだって、そうだった','？？？|だから、ずっと、となりに、いようね','？？？|あの団地のとなりのひと、いつも、テレビの音だけだった','？？？|一回だけね、ドアの前まで、行ったの','？？？|でも、たたけなかった','？？？|めいわくかなって。きらわれるかなって','？？？|それで、三か月','？？？|だれも、こなかった','!heart','……背中に、あの体温が、ぴたりとくっついている。','冷たくはない。\nむしろ、ひどく、あたたかい。','このまま、うなずいてしまえば、もう、寂しくない。','誰にも、気をつかわなくていい。','誰にも、嫌われない。','……あなたは、ずっと、そばにいてくれた。','自分の口から、声が出ていた。','誰とも話さなかった、この三か月。','返事をしてくれたのは、あなただけだった。','？？？|そうだよ','？？？|だから','でも。','あなたは、誰のドアも、叩かせてくれなかった。','高峰さんにも。由香里さんにも。美玖さんにも。','村瀬さんにも。藤田さんにも。松井さんにも。','電話をかけさせなかった。ドアを開けさせなかった。','そばにいるふりをして、','みんなを、ひとりにした。','!heart','？？？|……ちがうよ','？？？|みんな、さびしくなかったよ','？？？|さいごまで、だれかが、となりにいたんだから','……あなたも、さびしかったんですよね。','雪江さん。','左の壁の向こうが、','しん、と静まりかえった。','……右の壁を、見た。','三年間、一度も顔を見たことのない、右隣の部屋。',...(G.saeki?['佐伯さんの、少し甘い煮物の味を、思い出した。']:['ドアの前に置かれていた、あの小さな鉢植えを、思い出した。']),'雪江さんのメモを、思い出す。','「だれか、ドアを、たたいてくれないかな」']},
+ {A:{q:'左の壁から、あの声。\n……どうする。',o:[
+   {t:'「……うん」と答える',cls:'t',to:'A'},
+   {t:'部屋を出て、右隣のドアを叩く',cls:'g',to:()=>G.conn>=5?'C':'B'}]}}
+]}
+];
+
+/* ================= 結末 ================= */
+const ENDL={
+ A:['……うん。','答えた瞬間、社長と久住さんの声が、遠くなった。','!bg:home','気がつくと、部屋には、誰もいなかった。','……ちがう。ひとりだけ、いる。','？？？|やっと、ふたりぐらしだね','!phone','スマホが鳴る。母からだ。','？？？|でなくて、いいよ','うん、と答えた。','!bg:dark','それから、何日たったのか、分からない。','家賃は、口座から引き落とされ続けた。','宅配アプリには、毎晩、二人分の注文。','父の一周忌の日も、スマホは伏せたままだった。','四十一日目。','!knock3','ドアの向こうで、聞きなれた声がした。','久住|……あかり整理サービスです。入りますね','久住さんが、部屋に入ってくる。','マスクの上の目が、私を見ている。','……いや。','私の、すぐ横を、見ている。','久住|……湯のみが、二つ','久住さんは、しゃがみこんで、手を合わせた。','久住|ごめんね。湊くん','久住|もっと、しつこく、ドアを叩けばよかった','私は、ここにいる、と言おうとした。','声が、出なかった。','かわりに、私の横で、やさしい声がした。','？？？|しずかにしてね','？？？|わたしたち、ふたりぐらしなんだから','久住さんたちが、部屋を片付けていく。','マグカップ。歯ブラシ。箸。','二人分の物が、ひとつずつ、袋に入っていく。','最後に、ベッドの上の、二つの枕。','久住さんが、それを抱えたとき。','？？？|……つぎは','？？？|このひとに、しようかな','久住さんの背中に、','髪の長い女の手が、','そっと、','触れた。','!sting'],
+ B:['部屋を飛び出して、右隣のドアを叩いた。','!bg:dark','!knock3','トン、トン、トン。','……返事は、ない。','インターホンを押す。','……誰も、出てこない。','この街では、知らない人が叩くドアは、開かない。','!bg:home','部屋に戻ると、社長と久住さんが、心配そうにこっちを見ていた。','久住|湊くん？　どうしたの','……なんでも、ないです。','そう答えたとき、自分の声が、ずいぶん遠くに聞こえた。','その夜。','!voice','左の壁から、やさしい声がした。','？？？|ほらね','？？？|この街では、だれも、ドアを、あけてくれないの','？？？|わたしも、そうだった','？？？|やっぱり、わたししか、いないでしょう','!bg:dark','一か月後。','私は、まだ、あかり整理サービスで働いていた。','部屋には、毎晩、二人分の夕食がならぶ。','それが、普通になっていた。','ある朝。','事務所に行くと、社長が、依頼票を手に、立ちつくしていた。','鴨井|……湊くん','依頼票の、故人の欄。','「佐伯 トシ子 様（81）」','住所は、コーポ柳　二〇三号室。','……私の部屋の、右隣だった。','備考欄に、女の字で。','「ふたりぶん　ありました」','!sting','死後、十九日。','佐伯さんのドアの前には、','私が返した空のタッパーが、','あの日のまま、置いてあった。','佐伯さんの部屋の壁には、カレンダー。','私がドアを叩いた日に、丸がつけてあった。','「二〇二のお兄さん　来た」','その日から、毎日、同じ字で。','「二〇二のお兄さん　来ない」','「来ない」','「来ない」','最後の日だけ、ちがう字だった。','「もう　こなくて　いいよ」'],
+ C:()=>['部屋を飛び出して、右隣のドアを叩いた。','!bg:dark','!knock3','トン、トン、トン。','……返事は、ない。','もう一度、叩こうとしたとき。','!chain','カチャリ、とチェーンの外れる音。','ドアが開いて、小柄なおばあさんが顔を出した。','佐伯|……二〇二の、お兄さんね','三年間、一度も顔を見たことのない、隣の人だった。','佐伯|ちょうどよかった。ずっと、気になってたのよ','佐伯|壁が薄いでしょう。あなたの声、聞こえてたの','佐伯|最近、毎晩、誰と話してたの？','佐伯|お友だちかしらと思ったけど。……あなたの声しか、しなかったから','!sting','佐伯|心配でね。何度か、ノックしようと思ったのよ','佐伯|でも、この街じゃ、余計なお世話かと思って','佐伯|……叩いてくれて、よかった',...(G.saeki?['佐伯|このあいだの、お礼のメモ。うれしかったのよ。字が、ちょっと震えてて']:['佐伯|このあいだのタッパー、洗って返してくれたでしょう。ちゃんとした子だなって思ってたのよ']),'背中の気配が、すうっと遠ざかっていく。','左の壁の向こうから、最後に一度だけ、声がした。','？？？|……そう','？？？|もう、ひとりじゃ、ないんだね','？？？|……わたしも、となりのドア、たたけばよかったな','それきり、声は聞こえなくなった。','!bg:dawn','!where:実家へ','その週末。','一周忌に、三年ぶりに実家に帰った。','父の仏壇の前で、母は、何も聞かなかった。','母|おかえり','……ただいま。','母が、湯のみを二つ出して、お茶をいれてくれた。','……二つ。','母|なに、変な顔して。あんたの分よ','お茶を飲み終わると、母が言った。','母|……お父さんの部屋、まだ、片付けられなくてね','母|あんた、そういう仕事、してるんでしょう','次の日、父の部屋に入った。','手を、合わせた。','久住さんに教わったとおりに。','六畳の書斎。','本棚に、釣りの雑誌。','机の上に、老眼鏡。','引き出しの中に、私の、小学校の通知表。','中学の、卒業証書。','上京したときの、新幹線の切符の、半券。','……そんなものまで。','父の携帯電話も、出てきた。','充電すると、画面が点いた。','送信されていないメールが、一通。','宛先は、私。','「湊へ。元気か。」','それだけだった。','何度も書き直したのか、下書きの保存日時は、','亡くなる、三日前。','……送ってくれれば、よかったのに。','そう思ってから、気づいた。','父も、きっと、','ドアを叩けなかったんだ。','父の湯のみは、ひとつだけだった。','茶渋のついた、大きな湯のみ。','それは、「遺族へ」の箱に入れた。','遺族は、私だ。','東京に、持って帰ることにした。','!bg:dawn','帰りの新幹線で、父の携帯から、自分のスマホに、あの下書きを送った。','!pon','「湊へ。元気か。」','少しだけ、考えてから、返信した。','「元気だよ。」','送信済みの文字を、しばらく、見つめていた。','!bg:office','!where:あかり整理サービス','東京に戻った日、事務所に一枚のはがきが届いていた。','差出人は、松井健一さんの、お母さん。','「健一の手紙、届きました。\n　正月に帰ると書いてあったので、\n　お雑煮を作って、待っていました」','久住さんが、はがきを読んで、少しだけ泣いた。','!where:湾岸区','夜。部屋に帰る前に、隣の佐伯さんのドアを叩いた。','実家のおみやげを渡すと、佐伯さんは笑った。','佐伯|あら。上がっていきなさいよ。お茶、いれるから','湯のみが、二つ。','……今度は、本物の、二人分だった。','佐伯さんは、八十一歳だった。','この部屋に、四十年住んでいるという。','佐伯|この辺もね、昔は、みんな顔見知りだったのよ','佐伯|夕方になると、廊下で、子どもたちが走り回って','佐伯|それが、いつのまにか、誰も、誰の名前も知らなくなって','佐伯|私もね、ずっと、ひとりだったの。主人が死んでから、十年','佐伯|だから、あなたの部屋の声が聞こえたとき、','佐伯|……ああ、あの子も、ひとりなんだなって','佐伯|余計なお世話かもしれないけど。','佐伯|鉢植えを、あなたの部屋から見える場所に、置いてみたの','佐伯|気づいてくれるかなって','……気づいていました。','そう言うと、佐伯さんは、少し恥ずかしそうに笑った。','佐伯|ねえ。今度、うちで、ごはん食べていきなさいよ','佐伯|ひとりで食べるのも、ふたりで食べるのも、手間は同じなんだから','……社長と、同じことを言う人だった。','!bg:office','!where:あかり整理サービス','月曜日。新しい依頼票が届いた。','故人。ひとり暮らしの男性（45）。湾岸区の、ワンルーム。','備考欄に、女の字で。','「つぎのひと　みつけた」','!sting','鴨井|……行くぞ','今度は、私が、先に立ち上がった。','久住|湊くん？','ドアを、叩きに行きましょう。','まだ、隣に、誰かいるかもしれないから。','!bg:office','!where:湾岸区','トラックが、走り出す。','窓の外を、街が流れていく。','何万という窓。何万という暮らし。','その中に、きっと今夜も、','壁の向こうの声に、返事をしそうになっている誰かがいる。','久住さんが、助手席で、スマホを見ていた。','久住|ねえ、湊くん。社長','久住|今度の休み、三人で、佐伯さんのとこ行きません？','久住|佐伯さん、おはぎ作るの上手なんだって。湊くんが言ってた','鴨井|……ああ。行くか','社長が、めずらしく、すぐに答えた。','私は、窓の外を見ながら、','高峰さんの図面の言葉を、思い出していた。','「窓の灯りの数だけ、誰かが暮らしている」','その灯りの、ひとつひとつのドアを、','いつか、叩けたらいい。','そう思った。']
+};
+const ENDS={A:['END A','ふたりぐらし','あの声に、答えてはいけなかった。'],B:['END B','ひらかないドア','ドアを叩く前に、\nもっと誰かと、つながっていれば。'],C:['END C','となりのひと','あなたの隣には、誰が住んでいますか。\n読んでくれて、ありがとうございました。']};
+
+/* ================= 進行 ================= */
+function showForm(f,cb){
+  const el=$('form');el.style.display='flex';
+  el.innerHTML=`<div class="paper"><h3>作 業 依 頼 票</h3><dl><dt>故人</dt><dd>${f.name}</dd><dt>住所</dt><dd>${f.addr}</dd><dt>状況</dt><dd>${f.found}</dd><dt>依頼人</dt><dd>${f.client}</dd><dt>備考</dt><dd>${f.note}</dd></dl></div>`;
+  text('依頼票を、受け取った。');$('next').style.display='block';
+  $('txt').onclick=null;const go=()=>{el.onclick=null;el.style.display='none';$('txt').onclick=tapTxt;cb();};
+  setTimeout(()=>{$('txt').onclick=go;el.onclick=go;},300);
+}
+function setRoom(){setBg(ROOMS[CS.room],'room'+G.c);}
+function startCase(){clearTitle();
+  CS=CH[G.c];save();$('clock').textContent='';
+  const ov=$('ov');ov.classList.remove('hide');ov.innerHTML=`<h1 style="font-size:22px;line-height:1.6">${CS.title.replace('　','<br>')}</h1>`;
+  setTimeout(()=>{ov.classList.add('hide');step(0);},1900);
+}
+function step(i){
+  if(i>=CS.steps.length){G.c++;return startCase();}
+  const s=CS.steps[i],nx=()=>step(i+1);
+  if(s.L)return play(typeof s.L==='function'?s.L():s.L,nx);
+  if(s.F)return showForm(s.F,nx);
+  if(s.A){const q=typeof s.A.q==='function'?s.A.q():s.A.q;text(q);
+    buttons(s.A.o.map(o=>({t:o.t,cls:o.cls,f:()=>{o.fx&&o.fx();if(o.to)return ending(typeof o.to==='function'?o.to():o.to);play(o.L,nx);}})));}
+}
+
+/* ================= 結末 ================= */
+function ending(k){
+  play(typeof ENDL[k]==='function'?ENDL[k]():ENDL[k],()=>{
+    if(!seenEnds.includes(k)){seenEnds.push(k);try{localStorage.setItem(ENDK,JSON.stringify(seenEnds))}catch(e){}}
+    try{localStorage.removeItem(SAVEK)}catch(e){}
+    clearTitle();const e=ENDS[k],ov=$('ov');ov.classList.remove('hide');
+    ov.innerHTML=`<div class="sub">${e[0]}</div><h1 style="font-size:28px">${e[1]}</h1><div class="tag">${e[2]}</div><button class="tb" id="tt2">タイトルへ</button><div class="rec">見た結末　${seenEnds.length} / 3</div>`;
+    $('tt2').onclick=title;
+  });
+}
+
+/* ================= タイトル ================= */
+let titleTimers=[];
+function clearTitle(){titleTimers.forEach(t=>{clearInterval(t);clearTimeout(t);});titleTimers=[];}
+function titleSVG(){
+  const F=6,C=7,W=40,H=44,x0=40,y0=372;let s=`<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020306"/><stop offset=".6" stop-color="#0b1220"/><stop offset="1" stop-color="#1a1a22"/></linearGradient>
+  <radialGradient id="tlamp"><stop offset="0" stop-color="#d8e0c8" stop-opacity=".35"/><stop offset="1" stop-color="#d8e0c8" stop-opacity="0"/></radialGradient></defs>
+  <rect width="360" height="640" fill="url(#tsky)"/>`;
+  for(let i=0;i<14;i++){const x=(i*61)%360,w=20+(i*13)%30,t=150+(i*47)%70;s+=`<rect x="${x}" y="${t}" width="${w}" height="${640-t}" fill="#0a0d14"/>`;for(let k=0;k<6;k++)if((i*7+k*3)%5===0)s+=`<rect x="${x+4+(k%3)*6}" y="${t+8+k*14}" width="2" height="2" fill="#8a7a50" opacity=".5"/>`;}
+  s+=`<rect x="${x0-10}" y="${y0-26}" width="${C*W+20}" height="${F*H+60}" fill="#14161c"/><rect x="${x0-14}" y="${y0-32}" width="${C*W+28}" height="8" fill="#1b1d24"/>`;
+  for(let f=0;f<F;f++)for(let c=0;c<C;c++){const x=x0+c*W+6,y=y0+f*H+6,id=f*C+c;
+    s+=`<rect class="twn" data-i="${id}" x="${x}" y="${y}" width="${W-12}" height="${H-20}" fill="#07080b" fill-opacity=".55"/>`;
+    s+=`<rect x="${x0+c*W}" y="${y0+f*H+H-14}" width="${W}" height="3" fill="#20232b"/>`;}
+  // 二人分の窓（三階の左から三番目）
+  const sx=x0+2*W+6,sy=y0+3*H+6;
+  s+=`<g id="twin"><rect x="${sx}" y="${sy}" width="${W-12}" height="${H-20}" fill="#b08850" opacity=".8"/>
+    <circle cx="${sx+7}" cy="${sy+11}" r="3.2" fill="#120c06"/><path d="M${sx+2} ${sy+24} Q${sx+7} ${sy+14} ${sx+12} ${sy+24}Z" fill="#120c06"/>
+    <g id="tother"><ellipse cx="${sx+21}" cy="${sy+10}" rx="3.2" ry="4" fill="#120c06"/><path d="M${sx+17} ${sy+13} Q${sx+21} ${sy+9} ${sx+25} ${sy+13} L${sx+26} ${sy+24} L${sx+16} ${sy+24}Z" fill="#120c06"/>
+    <ellipse id="tface" cx="${sx+21}" cy="${sy+10}" rx="2.8" ry="3.6" fill="#e8e2d4" opacity="0"/></g></g>`;
+  // 地面と街灯と、壁を向いた女
+  const gy=y0+F*H+30;
+  s+=`<rect y="${gy}" width="360" height="${640-gy}" fill="#08090c"/><circle id="tlampg" cx="300" cy="${gy-60}" r="70" fill="url(#tlamp)"/><rect x="298" y="${gy-64}" width="3" height="66" fill="#111"/><rect x="290" y="${gy-68}" width="18" height="5" fill="#cfd8c0" id="tbulb"/>
+   <g id="twoman" opacity="0"><ellipse cx="318" cy="${gy-38}" rx="4.5" ry="5.5" fill="#000"/><path d="M313 ${gy-38} Q311 ${gy-20} 314 ${gy-12} L322 ${gy-12} Q325 ${gy-20} 323 ${gy-38}Z" fill="#000"/><path d="M313 ${gy-14} L311 ${gy+2} L325 ${gy+2} L323 ${gy-14}Z" fill="#050505"/></g>`;
+  // 一階の窓に立つ影
+  const lx=x0+4*W+6,ly=y0+5*H+6;
+  s+=`<g id="tlow" opacity="0"><rect x="${lx}" y="${ly}" width="${W-12}" height="${H-20}" fill="#3a4a5c"/><ellipse cx="${lx+14}" cy="${ly+8}" rx="3.4" ry="4.2" fill="#000"/><path d="M${lx+9} ${ly+11} Q${lx+14} ${ly+6} ${lx+19} ${ly+11} L${lx+20} ${ly+24} L${lx+8} ${ly+24}Z" fill="#000"/></g>`;
+  // 近づいてくる女（画面の手前）
+  s+=`<g id="tnear" opacity="0"><ellipse cx="180" cy="${gy-40}" rx="90" ry="120" fill="#5a6070" opacity=".35" filter="blur(0)"/><g transform="translate(180 ${gy+20}) scale(5.2)"><ellipse cx="0" cy="-30" rx="5" ry="6.2" fill="#000"/><path d="M-5.5 -30 Q-7 -8 -4 2 L4 2 Q7 -8 5.5 -30Z" fill="#000"/><path d="M-6 0 L-8 22 L8 22 L6 0Z" fill="#030303"/></g></g>`;
+  return s+'</svg>';
+}
+function title(){
+  clearTitle();
+  const ov=$('ov');ov.classList.remove('hide');scene('dark');$('clock').textContent='';$('where').textContent='湾岸区';
+  const sv=load();
+  ov.innerHTML=`<div class="tbg">${titleSVG()}</div><canvas id="grain" width="90" height="160"></canvas><div class="tvig"></div><div id="tblack"></div><div id="thands"></div><div id="tsub"></div>
+  <div class="tw"><div class="tsub">湾岸区</div><h1 class="ttl" id="ttl" data-t="気づかない">気づかない</h1><div class="ttag" id="ttag"></div>
+  <button class="tb" id="st">はじめから</button>${sv?`<button class="tb" id="co">つづきから（${CH[sv.c].title.split('　')[0]}）</button>`:''}
+  <div class="trec">ヘッドホン推奨　／　タップで読み進めます<br>見た結末　${seenEnds.length} / 3</div></div><div class="copy" style="z-index:2">© スタジオ・ペン</div>`;
+  const go=g=>()=>{clearTitle();initAudio();if(audio&&audio.state==='suspended')audio.resume();G=g;startCase();};
+  $('st').onclick=()=>{newGame();go(G)();};
+  if(sv)$('co').onclick=go(sv);
+  // 窓の灯り：ひとつずつ、消えていく
+  const wins=[...ov.querySelectorAll('.twn')];
+  const tones=['#c9a060','#b89858','#d8c08a','#7f94b0'];
+  wins.forEach(w=>{if(Math.random()<.42)w.setAttribute('fill',tones[Math.floor(Math.random()*4)]);});
+  titleTimers.push(setInterval(()=>{const w=wins[Math.floor(Math.random()*wins.length)];const lit=w.getAttribute('fill')!=='#07080b';
+    w.setAttribute('fill',lit?'#07080b':(Math.random()<.5?tones[Math.floor(Math.random()*4)]:'#07080b'));},1300));
+  // 画面のザラつき
+  const cv=$('grain'),cx=cv.getContext('2d'),img=cx.createImageData(90,160);
+  titleTimers.push(setInterval(()=>{for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;}cx.putImageData(img,0,0);},90));
+  // 文字
+  const now=new Date(),hm=`${now.getHours()}時${String(now.getMinutes()).padStart(2,'0')}分`;const tag=$('ttag'),lines=[['この街では、ひとりで死んでも、\n誰にも気づかれない。',''],['あなたの隣には、\n誰が住んでいますか。',''],[`いま、${hm}。\nあなたの部屋は、しずかですか。`,''],['……ねえ。\nいま、ひとり？','red'],['うしろの、かべの、むこう。','red']];
+  let li=0;
+  const typeLine=()=>{const [t,cls]=lines[li%lines.length];li++;tag.className='ttag '+cls;tag.textContent='';let i=0;
+    const iv=setInterval(()=>{i++;tag.textContent=t.slice(0,i);if(i>=t.length){clearInterval(iv);titleTimers.push(setTimeout(typeLine,cls?3500:5500));}},110);titleTimers.push(iv);};
+  titleTimers.push(setTimeout(typeLine,900));
+  // ときどき、タイトルがぶれる
+  const ttl=$('ttl');titleTimers.push(setInterval(()=>{if(Math.random()<.5){ttl.classList.remove('gl');void ttl.offsetWidth;ttl.classList.add('gl');}},3200));
+  // ---- 近づいてくる ----
+  const face=ov.querySelector('#tface'),other=ov.querySelector('#tother'),woman=ov.querySelector('#twoman'),bulb=ov.querySelector('#tbulb'),lamp=ov.querySelector('#tlampg'),twin=ov.querySelector('#twin'),low=ov.querySelector('#tlow'),near=ov.querySelector('#tnear');
+  const black=$('tblack'),hands=$('thands'),stBtn=$('st');
+  const HAND=`<svg viewBox="0 0 60 80"><path d="M18 78 Q10 60 8 46 Q6 36 10 34 Q14 33 16 42 L17 20 Q17 14 21 14 Q25 14 25 20 L26 8 Q26 2 30 2 Q34 2 34 8 L35 18 Q36 12 40 12 Q44 13 43 20 L43 26 Q45 21 49 22 Q53 24 51 32 L48 56 Q46 70 40 78Z" fill="#d8d4cc"/></svg>`;
+  const later=(ms,f)=>titleTimers.push(setTimeout(f,ms));
+  const flick=(n,cb)=>{let i=0;const fl=setInterval(()=>{const on=i%2===0;bulb.setAttribute('opacity',on?'.1':'1');lamp.setAttribute('opacity',on?'.1':'1');i++;if(i>=n){clearInterval(fl);bulb.setAttribute('opacity','1');lamp.setAttribute('opacity','1');cb&&cb();}},80);titleTimers.push(fl);};
+  let dark=0; // 窓が消えていく度合い
+  titleTimers.push(setInterval(()=>{dark=Math.min(1,dark+.03);wins.forEach(w=>{if(w.getAttribute('fill')!=='#07080b'&&Math.random()<dark*.25)w.setAttribute('fill','#07080b');});},1000));
+  const cycle=()=>{
+    dark=0;face.setAttribute('opacity','0');other.setAttribute('opacity','1');low.setAttribute('opacity','0');woman.setAttribute('opacity','0');near.setAttribute('opacity','0');hands.style.opacity=0;hands.innerHTML='';
+    wins.forEach(w=>{if(Math.random()<.42)w.setAttribute('fill',tones[Math.floor(Math.random()*4)]);});
+    // 1. 二人分の窓の、もうひとりが、こっちを向く
+    later(6000,()=>{face.style.transition='opacity 3s';face.setAttribute('opacity','.95');});
+    // 2. いなくなる
+    later(13000,()=>{twin.setAttribute('opacity','0');later(700,()=>{other.setAttribute('opacity','0');face.setAttribute('opacity','0');twin.setAttribute('opacity','1');});});
+    // 3. 一階の窓に、立っている
+    later(19000,()=>{low.setAttribute('opacity','1');later(2600,()=>low.setAttribute('opacity','0'));});
+    // 4. 街灯の下に
+    later(25000,()=>flick(6,()=>woman.setAttribute('opacity','1')));
+    // 5. すぐ手前に
+    later(32000,()=>flick(8,()=>{woman.setAttribute('opacity','0');near.setAttribute('opacity','1');}));
+    later(36000,()=>flick(4,()=>near.setAttribute('opacity','0')));
+    // 6. 暗転。ガラスに、手のあと
+    later(39000,()=>{
+      black.style.opacity=1;
+      if(audio){SFX.knock3();setTimeout(()=>EV.whisper&&EV.whisper(1.4),700);}
+      ttl.textContent='気づいてるよ';ttl.dataset.t='気づいてるよ';
+      later(1300,()=>{
+        black.style.opacity=0;ttl.textContent='気づかない';ttl.dataset.t='気づかない';
+        hands.innerHTML=`<div style="position:absolute;left:2%;top:34%;width:46%;transform:rotate(-14deg)">${HAND}</div><div style="position:absolute;right:0%;top:28%;width:48%;transform:scaleX(-1) rotate(-8deg)">${HAND}</div><div style="position:absolute;left:30%;top:62%;width:26%;transform:rotate(20deg);opacity:.6">${HAND}</div>`;
+        hands.style.transition='none';hands.style.opacity=1;
+        later(80,()=>{hands.style.transition='opacity 9s';hands.style.opacity=0;});
+        stBtn.textContent='あけて';later(900,()=>stBtn.textContent='はじめから');
+      });
+    });
+    // 7. くりかえす
+    later(52000,cycle);
+  };
+  cycle();
+  // ときどき、画面の奥に、白い顔が一瞬だけ
+  const sub=$('tsub');titleTimers.push(setInterval(()=>{if(Math.random()<.5){sub.style.opacity=1;setTimeout(()=>sub.style.opacity=0,120);}},17000));
+  // 最初のタップで、小さな音（壁ごしのノック）
+  ov.addEventListener('pointerdown',function once(e){if(e.target.closest('button'))return;ov.removeEventListener('pointerdown',once);initAudio();if(audio){if(audio.state==='suspended')audio.resume();setTimeout(()=>SFX.knock(),600);}},{once:false});
+}
+scene('dark');title();
+
+}
+</script>
+</body>
+</html>
