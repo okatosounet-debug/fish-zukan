@@ -79,6 +79,8 @@ window.bookHook=function(){
 <script>
 /* 魚図鑑のデータは pack.js に gzip 圧縮して格納（core.js と fish/01〜62 を元の順に収めた JSON 配列）。
    新しい魚種ファイルは EXTRA に1行ずつ足す（pack の後に順に読み込まれる）。 */
+/* 釣りの対象にならない魚（追加しない） */
+const OFF_LIST=["タマガシラ","トビヌメリ","カワヒガイ","デメモロコ","ハリセンボン","アナハゼ","ヒゲソリダイ","ナシフグ","キタマクラ","ソウシハギ","イワトコナマズ","アブラヒガイ","ホトケドジョウ"];
 const EXTRA=[
 "fish/263-hachibiki.js",
 "fish/264-aobudai.js",
@@ -87,6 +89,8 @@ const EXTRA=[
 "fish/267-kankyokajika.js",
 "fish/268-kouraimoroko.js",
 "fish/269-himefuedai.js",
+"fish/270-housekikintoki.js",
+"fish/271-yomegochi.js",
 ];
 (async function(){
   const run=code=>{const s=document.createElement("script");s.textContent=code;document.head.appendChild(s);};
@@ -96,6 +100,8 @@ const EXTRA=[
     const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     JSON.parse(txt).forEach(run);
     for(const f of EXTRA){try{await load(f);}catch(e){}}
+    /* 釣りの対象魚に絞る：釣りで狙わない魚は「準備中」から外す */
+    if(typeof PLANNED!=="undefined"){const OFF=new Set(OFF_LIST);for(let i=PLANNED.length-1;i>=0;i--)if(OFF.has(PLANNED[i][0]))PLANNED.splice(i,1);}
     if(window.coverPro)renderCover=window.coverPro;if(window.photoHook)window.photoHook();window.addEventListener("hashchange",route);route();
   }catch(e){document.getElementById("app").innerHTML='<p style="padding:24px">図鑑のデータを読み込めませんでした。ブラウザを最新版にしてください。</p>';}
 })();
